@@ -37,6 +37,33 @@ type UsersRequest struct {
 	Pagination
 }
 
+func (req UsersRequest) asRequestOption() RequestOption {
+	return func(r *http.Request) {
+		q := r.URL.Query()
+		var params []string
+		if req.Search != "" {
+			params = append(params, req.Search)
+		}
+		if req.Name != "" {
+			params = append(params, "name:"+req.Name)
+		}
+		if req.Status != "" {
+			params = append(params, "status:"+string(req.Status))
+		}
+		if req.Role != "" {
+			params = append(params, "role:"+req.Role)
+		}
+		if req.SearchQuery != "" {
+			params = append(params, req.SearchQuery)
+		}
+		for _, lt := range req.LoginType {
+			params = append(params, "login_type:"+string(lt))
+		}
+		q.Set("q", strings.Join(params, " "))
+		r.URL.RawQuery = q.Encode()
+	}
+}
+
 // MinimalUser is the minimal information needed to identify a user and show
 // them on the UI.
 type MinimalUser struct {
@@ -57,8 +84,9 @@ type ReducedUser struct {
 	UpdatedAt   time.Time `json:"updated_at" table:"updated at" format:"date-time"`
 	LastSeenAt  time.Time `json:"last_seen_at,omitempty" format:"date-time"`
 
-	Status    UserStatus `json:"status" table:"status" enums:"active,suspended"`
-	LoginType LoginType  `json:"login_type"`
+	Status           UserStatus `json:"status" table:"status" enums:"active,suspended"`
+	LoginType        LoginType  `json:"login_type"`
+	IsServiceAccount bool       `json:"is_service_account,omitempty"`
 	// Deprecated: this value should be retrieved from
 	// `codersdk.UserPreferenceSettings` instead.
 	ThemePreference string `json:"theme_preference,omitempty"`
@@ -138,7 +166,7 @@ type CreateUserRequest struct {
 }
 
 type CreateUserRequestWithOrgs struct {
-	Email    string `json:"email" validate:"required,email" format:"email"`
+	Email    string `json:"email" validate:"required_unless=ServiceAccount true,omitempty,email" format:"email"`
 	Username string `json:"username" validate:"required,username"`
 	Name     string `json:"name" validate:"user_real_name"`
 	Password string `json:"password"`
@@ -148,6 +176,8 @@ type CreateUserRequestWithOrgs struct {
 	UserStatus *UserStatus `json:"user_status"`
 	// OrganizationIDs is a list of organization IDs that the user should be a member of.
 	OrganizationIDs []uuid.UUID `json:"organization_ids" validate:"" format:"uuid"`
+	// Service accounts are admin-managed accounts that cannot login.
+	ServiceAccount bool `json:"service_account,omitempty"`
 }
 
 // UnmarshalJSON implements the unmarshal for the legacy param "organization_id".
@@ -196,12 +226,13 @@ type ValidateUserPasswordResponse struct {
 type TerminalFontName string
 
 var TerminalFontNames = []TerminalFontName{
-	TerminalFontUnknown, TerminalFontIBMPlexMono, TerminalFontFiraCode,
-	TerminalFontSourceCodePro, TerminalFontJetBrainsMono,
+	TerminalFontUnknown, TerminalFontGeistMono, TerminalFontIBMPlexMono,
+	TerminalFontFiraCode, TerminalFontSourceCodePro, TerminalFontJetBrainsMono,
 }
 
 const (
 	TerminalFontUnknown       TerminalFontName = ""
+	TerminalFontGeistMono     TerminalFontName = "geist-mono"
 	TerminalFontIBMPlexMono   TerminalFontName = "ibm-plex-mono"
 	TerminalFontFiraCode      TerminalFontName = "fira-code"
 	TerminalFontSourceCodePro TerminalFontName = "source-code-pro"
@@ -333,6 +364,14 @@ type OIDCAuthMethod struct {
 	AuthMethod
 	SignInText string `json:"signInText"`
 	IconURL    string `json:"iconUrl"`
+}
+
+// OIDCClaimsResponse represents the merged OIDC claims for a user.
+type OIDCClaimsResponse struct {
+	// Claims are the merged claims from the OIDC provider. These
+	// are the union of the ID token claims and the userinfo claims,
+	// where userinfo claims take precedence on conflict.
+	Claims map[string]interface{} `json:"claims"`
 }
 
 type UserParameter struct {
@@ -719,6 +758,20 @@ func (c *Client) UserRoles(ctx context.Context, user string) (UserRoles, error) 
 	return roles, json.NewDecoder(res.Body).Decode(&roles)
 }
 
+// UserOIDCClaims returns the merged OIDC claims for the authenticated user.
+func (c *Client) UserOIDCClaims(ctx context.Context) (OIDCClaimsResponse, error) {
+	res, err := c.Request(ctx, http.MethodGet, "/api/v2/users/oidc-claims", nil)
+	if err != nil {
+		return OIDCClaimsResponse{}, err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return OIDCClaimsResponse{}, ReadBodyAsError(res)
+	}
+	var resp OIDCClaimsResponse
+	return resp, json.NewDecoder(res.Body).Decode(&resp)
+}
+
 // LoginWithPassword creates a session token authenticating with an email and password.
 // Call `SetSessionToken()` to apply the newly acquired token to the client.
 func (c *Client) LoginWithPassword(ctx context.Context, req LoginWithPasswordRequest) (LoginWithPasswordResponse, error) {
@@ -855,30 +908,7 @@ func (c *Client) UpdateUserQuietHoursSchedule(ctx context.Context, userIdent str
 func (c *Client) Users(ctx context.Context, req UsersRequest) (GetUsersResponse, error) {
 	res, err := c.Request(ctx, http.MethodGet, "/api/v2/users", nil,
 		req.Pagination.asRequestOption(),
-		func(r *http.Request) {
-			q := r.URL.Query()
-			var params []string
-			if req.Search != "" {
-				params = append(params, req.Search)
-			}
-			if req.Name != "" {
-				params = append(params, "name:"+req.Name)
-			}
-			if req.Status != "" {
-				params = append(params, "status:"+string(req.Status))
-			}
-			if req.Role != "" {
-				params = append(params, "role:"+req.Role)
-			}
-			if req.SearchQuery != "" {
-				params = append(params, req.SearchQuery)
-			}
-			for _, lt := range req.LoginType {
-				params = append(params, "login_type:"+string(lt))
-			}
-			q.Set("q", strings.Join(params, " "))
-			r.URL.RawQuery = q.Encode()
-		},
+		req.asRequestOption(),
 	)
 	if err != nil {
 		return GetUsersResponse{}, err
