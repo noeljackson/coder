@@ -3,6 +3,7 @@ import type {
 	AuthorizationRequest,
 	GenerateAPIKeyResponse,
 	GetUsersResponse,
+	MinimalUser,
 	RequestOneTimePasscodeRequest,
 	UpdateUserAppearanceSettingsRequest,
 	UpdateUserPasswordRequest,
@@ -32,6 +33,15 @@ export function usersKey(req: UsersRequest) {
 	return ["users", req] as const;
 }
 
+export const userByNameKey = (username: string) => ["user", username] as const;
+
+export const userByName = (username: string): UseQueryOptions<User> => {
+	return {
+		queryKey: userByNameKey(username),
+		queryFn: () => API.getUser(username),
+	};
+};
+
 export function paginatedUsers(
 	searchParams: URLSearchParams,
 ): UsePaginatedQueryOptions<GetUsersResponse, UsersRequest> {
@@ -54,6 +64,18 @@ export const users = (req: UsersRequest): UseQueryOptions<GetUsersResponse> => {
 	return {
 		queryKey: usersKey(req),
 		queryFn: ({ signal }) => API.getUsers(req, signal),
+		gcTime: 5 * 1000 * 60,
+	};
+};
+
+export const workspaceAvailableUsers = (
+	organizationId: string,
+	req: UsersRequest,
+): UseQueryOptions<MinimalUser[]> => {
+	return {
+		queryKey: ["workspaceAvailableUsers", organizationId, req],
+		queryFn: ({ signal }) =>
+			API.getWorkspaceAvailableUsers(organizationId, req, signal),
 		gcTime: 5 * 1000 * 60,
 	};
 };
@@ -166,7 +188,7 @@ export const login = (
 		mutationFn: async (credentials: { email: string; password: string }) =>
 			loginFn({ ...credentials, authorization }),
 		onSuccess: async (data: Awaited<ReturnType<typeof loginFn>>) => {
-			queryClient.setQueryData(["me"], data.user);
+			queryClient.setQueryData(meKey, data.user);
 			queryClient.setQueryData(
 				getAuthorizationKey(authorization),
 				data.permissions,

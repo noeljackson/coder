@@ -1,12 +1,24 @@
 import * as path from "node:path";
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import react from "@vitejs/plugin-react";
+import { playwright } from "@vitest/browser-playwright";
 import { visualizer } from "rollup-plugin-visualizer";
 import type { PluginOption } from "vite";
 import checker from "vite-plugin-checker";
 import { defineConfig } from "vitest/config";
 
 const plugins: PluginOption[] = [
-	react(),
+	react({
+		babel: {
+			plugins: [],
+			overrides: [
+				{
+					test: /src\/(pages\/AgentsPage|components\/ai-elements)\//,
+					plugins: ["babel-plugin-react-compiler"],
+				},
+			],
+		},
+	}),
 	checker({
 		typescript: true,
 	}),
@@ -23,6 +35,9 @@ if (process.env.STATS !== undefined) {
 
 export default defineConfig({
 	plugins,
+	worker: {
+		format: "es",
+	},
 	publicDir: path.resolve(__dirname, "./static"),
 	build: {
 		outDir: path.resolve(__dirname, "./out"),
@@ -87,6 +102,14 @@ export default defineConfig({
 				target: process.env.CODER_HOST || "http://localhost:3000",
 				secure: process.env.NODE_ENV === "production",
 				configure: (proxy) => {
+					if (process.env.CODER_SESSION_TOKEN) {
+						proxy.on("proxyReq", (proxyReq) => {
+							proxyReq.setHeader(
+								"Coder-Session-Token",
+								process.env.CODER_SESSION_TOKEN!,
+							);
+						});
+					}
 					// Vite does not catch socket errors, and stops the webserver.
 					// As /logs endpoint can return HTTP 4xx status, we need to embrace
 					// Vite with a custom error handler to prevent from quitting.
@@ -96,6 +119,12 @@ export default defineConfig({
 								"origin",
 								process.env.CODER_HOST || "http://localhost:3000",
 							);
+							if (process.env.CODER_SESSION_TOKEN) {
+								proxyReq.setHeader(
+									"Coder-Session-Token",
+									process.env.CODER_SESSION_TOKEN!,
+								);
+							}
 						}
 
 						socket.on("error", (error) => {
@@ -119,6 +148,65 @@ export default defineConfig({
 		},
 		allowedHosts: [".coder", ".dev.coder.com"],
 	},
+	// Pre-bundle deps that Vite tends to discover late (deep MUI
+	// imports, Emotion). Without this, Vite re-optimizes mid-session
+	// which returns 504 "Outdated Optimize Dep" for every previously
+	// served chunk, cascading into dynamic import failures.
+	optimizeDeps: {
+		include: [
+			"@emotion/cache",
+			"@emotion/css",
+			"@emotion/react",
+			"@emotion/react/jsx-runtime",
+			"@emotion/styled",
+			"@mui/material/Autocomplete",
+			"@mui/material/Card",
+			"@mui/material/CardActionArea",
+			"@mui/material/CardContent",
+			"@mui/material/Checkbox",
+			"@mui/material/CircularProgress",
+			"@mui/material/Collapse",
+			"@mui/material/CssBaseline",
+			"@mui/material/Dialog",
+			"@mui/material/DialogActions",
+			"@mui/material/DialogContent",
+			"@mui/material/DialogContentText",
+			"@mui/material/DialogTitle",
+			"@mui/material/Divider",
+			"@mui/material/Drawer",
+			"@mui/material/FormControl",
+			"@mui/material/FormControlLabel",
+			"@mui/material/FormGroup",
+			"@mui/material/FormHelperText",
+			"@mui/material/FormLabel",
+			"@mui/material/IconButton",
+			"@mui/material/InputAdornment",
+			"@mui/material/InputBase",
+			"@mui/material/LinearProgress",
+			"@mui/material/Link",
+			"@mui/material/List",
+			"@mui/material/ListItem",
+			"@mui/material/ListItemText",
+			"@mui/material/Menu",
+			"@mui/material/MenuItem",
+			"@mui/material/MenuList",
+			"@mui/material/Radio",
+			"@mui/material/RadioGroup",
+			"@mui/material/Select",
+			"@mui/material/Skeleton",
+			"@mui/material/Snackbar",
+			"@mui/material/Stack",
+			"@mui/material/SvgIcon",
+			"@mui/material/TableRow",
+			"@mui/material/TextField",
+			"@mui/material/ToggleButton",
+			"@mui/material/ToggleButtonGroup",
+			"@mui/material/styles",
+			"@mui/system/createTheme",
+			"@mui/system/useTheme",
+			"@mui/x-tree-view",
+		],
+	},
 	resolve: {
 		alias: {
 			App: path.resolve(__dirname, "./src/App"),
@@ -134,10 +222,42 @@ export default defineConfig({
 		},
 	},
 	test: {
-		include: ["src/**/*.test.?(m)ts?(x)"],
-		globals: true,
-		environment: "jsdom",
-		setupFiles: ["@testing-library/jest-dom/vitest", "./test/vitestSetup.ts"],
-		silent: "passed-only",
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: "unit",
+					include: ["src/**/*.test.?(m)ts?(x)"],
+					globals: true,
+					environment: "jsdom",
+					setupFiles: [
+						"@testing-library/jest-dom/vitest",
+						"./test/vitestSetup.ts",
+					],
+					silent: "passed-only",
+				},
+			},
+			// Storybook story tests via Playwright browser mode.
+			// Discovery handled by the storybookTest plugin via
+			// .storybook/main.ts `stories` config.
+			{
+				extends: true,
+				plugins: [
+					storybookTest({
+						configDir: path.join(__dirname, ".storybook"),
+					}),
+				],
+				test: {
+					name: "storybook",
+					browser: {
+						enabled: true,
+						headless: true,
+						provider: playwright(),
+						instances: [{ browser: "chromium" }],
+					},
+					setupFiles: [".storybook/vitest.setup.ts"],
+				},
+			},
+		],
 	},
 });
