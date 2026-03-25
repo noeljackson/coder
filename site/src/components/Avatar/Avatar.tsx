@@ -78,12 +78,12 @@ export const Avatar: React.FC<AvatarProps> = ({
 		>
 			<AvatarPrimitive.Image
 				src={src}
-				className="aspect-square h-full w-full object-contain"
+				className="aspect-square size-full object-contain"
 				css={getExternalImageStylesFromUrl(theme.externalImages, src)}
 			/>
 			{fallback && (
 				<AvatarPrimitive.Fallback className="flex h-full w-full items-center justify-center rounded-full">
-					{fallback.charAt(0).toUpperCase()}
+					{fallback.slice(0, 2).toUpperCase()}
 				</AvatarPrimitive.Fallback>
 			)}
 			{children}

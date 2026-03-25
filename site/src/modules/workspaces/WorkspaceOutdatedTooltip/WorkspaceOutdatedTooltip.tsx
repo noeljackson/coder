@@ -4,7 +4,11 @@ import Skeleton from "@mui/material/Skeleton";
 import { getErrorDetail, getErrorMessage } from "api/errors";
 import { templateVersion } from "api/queries/templates";
 import type { Workspace } from "api/typesGenerated";
-import { displayError } from "components/GlobalSnackbar/utils";
+import { InfoIcon, RotateCcwIcon } from "lucide-react";
+import { linkToTemplate, useLinks } from "modules/navigation";
+import { type FC, type ReactNode, useState } from "react";
+import { useQuery } from "react-query";
+import { toast } from "sonner";
 import {
 	HelpTooltip,
 	HelpTooltipAction,
@@ -14,11 +18,7 @@ import {
 	HelpTooltipText,
 	HelpTooltipTitle,
 	HelpTooltipTrigger,
-} from "components/HelpTooltip/HelpTooltip";
-import { InfoIcon, RotateCcwIcon } from "lucide-react";
-import { linkToTemplate, useLinks } from "modules/navigation";
-import { type FC, type ReactNode, useState } from "react";
-import { useQuery } from "react-query";
+} from "#/components/HelpTooltip/HelpTooltip";
 import {
 	useWorkspaceUpdate,
 	WorkspaceUpdateDialogs,
@@ -71,9 +71,11 @@ const WorkspaceOutdatedTooltipContent: FC<TooltipContentProps> = ({
 		workspace,
 		latestVersion: activeVersion,
 		onError: (error) => {
-			displayError(
-				getErrorMessage(error, "Error updating workspace"),
-				getErrorDetail(error),
+			toast.error(
+				getErrorMessage(error, `Error updating workspace "${workspace.name}".`),
+				{
+					description: getErrorDetail(error),
+				},
 			);
 		},
 	});

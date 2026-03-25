@@ -10,13 +10,13 @@ import type {
 	Experiment,
 	Organization,
 } from "api/typesGenerated";
-import { ErrorAlert } from "components/Alert/ErrorAlert";
-import { Loader } from "components/Loader/Loader";
 import { useAuthenticated } from "hooks";
 import { useEmbeddedMetadata } from "hooks/useEmbeddedMetadata";
 import { canViewAnyOrganization } from "modules/permissions";
 import { createContext, type FC, type PropsWithChildren } from "react";
 import { useQuery } from "react-query";
+import { ErrorAlert } from "#/components/Alert/ErrorAlert";
+import { Loader } from "#/components/Loader/Loader";
 import { selectFeatureVisibility } from "./entitlements";
 
 export interface DashboardValue {
@@ -40,7 +40,7 @@ export const DashboardProvider: FC<PropsWithChildren> = ({ children }) => {
 	const experimentsQuery = useQuery(experiments(metadata.experiments));
 	const appearanceQuery = useQuery(appearance(metadata.appearance));
 	const buildInfoQuery = useQuery(buildInfo(metadata["build-info"]));
-	const organizationsQuery = useQuery(organizations());
+	const organizationsQuery = useQuery(organizations(metadata.organizations));
 
 	const error =
 		entitlementsQuery.error ||

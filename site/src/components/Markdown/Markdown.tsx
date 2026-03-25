@@ -1,12 +1,5 @@
 import type { Interpolation, Theme } from "@emotion/react";
 import Link from "@mui/material/Link";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHeader,
-	TableRow,
-} from "components/Table/Table";
 import isEqual from "lodash/isEqual";
 import {
 	type FC,
@@ -22,6 +15,13 @@ import { dracula } from "react-syntax-highlighter/dist/cjs/styles/prism";
 import gfm from "remark-gfm";
 import colors from "theme/tailwindColors";
 import { cn } from "utils/cn";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHeader,
+	TableRow,
+} from "#/components/Table/Table";
 
 interface MarkdownProps {
 	/**
@@ -406,7 +406,10 @@ const markdownStyles: Interpolation<Theme> = (theme: Theme) => ({
 	},
 
 	"& .prismjs": {
-		background: theme.palette.background.paper,
+		background:
+			theme.palette.mode === "dark"
+				? colors.zinc[950]
+				: theme.palette.background.paper,
 		borderRadius: 8,
 		padding: "16px 24px",
 		overflowX: "auto",

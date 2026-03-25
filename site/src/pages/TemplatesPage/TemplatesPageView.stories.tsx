@@ -11,7 +11,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
 	getDefaultFilterProps,
 	MockMenu,
-} from "components/Filter/storyHelpers";
+} from "#/components/Filter/storyHelpers";
 import type { TemplateFilterState } from "./TemplatesPage";
 import { TemplatesPageView } from "./TemplatesPageView";
 
@@ -81,6 +81,13 @@ export const WithTemplates: Story = {
 				name: "deprecated-template",
 				display_name: "Deprecated",
 				description: "Template is incompatible",
+			},
+			{
+				...MockTemplate,
+				name: "deleted-template",
+				display_name: "Deleted",
+				description: "Template has been deleted",
+				deleted: true,
 			},
 		],
 		examples: [],

@@ -3,21 +3,8 @@
  * @see {@link https://shadcnui-expansions.typeart.cc/docs/multiple-selector}
  */
 import { Command as CommandPrimitive, useCommandState } from "cmdk";
-import { Avatar } from "components/Avatar/Avatar";
-import { Badge } from "components/Badge/Badge";
-import {
-	Command,
-	CommandGroup,
-	CommandItem,
-	CommandList,
-} from "components/Command/Command";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "components/Tooltip/Tooltip";
 import { useDebouncedValue } from "hooks/debounce";
-import { ChevronDown, Info, X } from "lucide-react";
+import { Info, X } from "lucide-react";
 import {
 	type ComponentPropsWithoutRef,
 	type KeyboardEvent,
@@ -31,6 +18,20 @@ import {
 	useState,
 } from "react";
 import { cn } from "utils/cn";
+import { ChevronDownIcon } from "#/components/AnimatedIcons/ChevronDown";
+import { Avatar } from "#/components/Avatar/Avatar";
+import { Badge } from "#/components/Badge/Badge";
+import {
+	Command,
+	CommandGroup,
+	CommandItem,
+	CommandList,
+} from "#/components/Command/Command";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipTrigger,
+} from "#/components/Tooltip/Tooltip";
 
 export interface Option {
 	value: string;
@@ -594,7 +595,10 @@ export const MultiSelectCombobox: React.FC<MultiSelectComboboxProps> = ({
 						>
 							<X className="h-5 w-5" />
 						</button>
-						<ChevronDown className="cursor-pointer text-content-secondary hover:text-content-primary p-0.5" />
+						<ChevronDownIcon
+							open={open}
+							className="size-icon-sm cursor-pointer text-content-secondary hover:text-content-primary"
+						/>
 					</div>
 				</div>
 			</div>
