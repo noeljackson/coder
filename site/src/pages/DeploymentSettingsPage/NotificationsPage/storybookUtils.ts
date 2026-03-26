@@ -7,16 +7,16 @@ import {
 import {
 	withAuthProvider,
 	withDashboardProvider,
-	withGlobalSnackbar,
 	withOrganizationSettingsProvider,
+	withToaster,
 } from "testHelpers/storybook";
 import type { Meta } from "@storybook/react-vite";
 import {
 	customNotificationTemplatesKey,
 	notificationDispatchMethodsKey,
 	systemNotificationTemplatesKey,
-} from "api/queries/notifications";
-import type { DeploymentValues, SerpentOption } from "api/typesGenerated";
+} from "#/api/queries/notifications";
+import type { DeploymentValues, SerpentOption } from "#/api/typesGenerated";
 import type NotificationsPage from "./NotificationsPage";
 
 // Extracted from a real API response
@@ -219,7 +219,7 @@ export const baseMeta = {
 		} as DeploymentValues,
 	},
 	decorators: [
-		withGlobalSnackbar,
+		withToaster,
 		withAuthProvider,
 		withDashboardProvider,
 		withOrganizationSettingsProvider,

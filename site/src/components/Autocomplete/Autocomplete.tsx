@@ -1,18 +1,4 @@
-import {
-	Command,
-	CommandEmpty,
-	CommandGroup,
-	CommandInput,
-	CommandItem,
-	CommandList,
-} from "components/Command/Command";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "components/Popover/Popover";
-import { Spinner } from "components/Spinner/Spinner";
-import { Check, ChevronDown, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import {
 	type KeyboardEvent,
 	type ReactNode,
@@ -20,6 +6,21 @@ import {
 	useState,
 } from "react";
 import { cn } from "utils/cn";
+import { ChevronDownIcon } from "#/components/AnimatedIcons/ChevronDown";
+import {
+	Command,
+	CommandEmpty,
+	CommandGroup,
+	CommandInput,
+	CommandItem,
+	CommandList,
+} from "#/components/Command/Command";
+import {
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "#/components/Popover/Popover";
+import { Spinner } from "#/components/Spinner/Spinner";
 
 interface AutocompleteProps<TOption> {
 	value: TOption | null;
@@ -180,18 +181,16 @@ export function Autocomplete<TOption>({
 										handleClear(e);
 									}
 								}}
-								className="flex items-center justify-center size-5 rounded hover:bg-surface-secondary transition-colors"
+								className="flex items-center justify-center size-5 rounded hover:bg-surface-secondary transition-colors cursor-pointer"
 								aria-label="Clear selection"
 							>
 								<X className="size-4 text-content-secondary hover:text-content-primary" />
 							</span>
 						)}
 						<span className="flex items-center justify-center size-5">
-							<ChevronDown
-								className={cn(
-									"size-icon-lg text-content-secondary transition-transform p-0.5",
-									isOpen && "rotate-180",
-								)}
+							<ChevronDownIcon
+								open={isOpen}
+								className="size-4 text-content-secondary"
 							/>
 						</span>
 					</span>

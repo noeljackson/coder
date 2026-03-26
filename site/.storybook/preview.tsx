@@ -33,7 +33,7 @@ export const parameters: Parameters = {
 		},
 	},
 	viewport: {
-		viewports: {
+		options: {
 			ipad: {
 				name: "iPad Mini",
 				styles: {
@@ -66,6 +66,7 @@ const withQuery: Decorator = (Story, { parameters }) => {
 		defaultOptions: {
 			queries: {
 				staleTime: Number.POSITIVE_INFINITY,
+				refetchInterval: false,
 				retry: false,
 			},
 		},

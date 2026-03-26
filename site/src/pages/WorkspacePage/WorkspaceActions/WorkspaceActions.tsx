@@ -1,5 +1,3 @@
-import { deploymentConfig } from "api/queries/deployment";
-import type { Workspace, WorkspaceBuildParameter } from "api/typesGenerated";
 import { useAuthenticated } from "hooks/useAuthenticated";
 import {
 	type ActionType,
@@ -10,6 +8,8 @@ import { WorkspaceMoreActions } from "modules/workspaces/WorkspaceMoreActions/Wo
 import { type FC, Fragment, type ReactNode } from "react";
 import { useQuery } from "react-query";
 import { mustUpdateWorkspace } from "utils/workspace";
+import { deploymentConfig } from "#/api/queries/deployment";
+import type { Workspace, WorkspaceBuildParameter } from "#/api/typesGenerated";
 import {
 	ActivateButton,
 	CancelButton,
@@ -29,7 +29,6 @@ interface WorkspaceActionsProps {
 	isUpdating: boolean;
 	isRestarting: boolean;
 	permissions: WorkspacePermissions;
-	sharingDisabled?: boolean;
 	handleToggleFavorite: () => void;
 	handleStart: (buildParameters?: WorkspaceBuildParameter[]) => void;
 	handleStop: () => void;
@@ -46,7 +45,6 @@ export const WorkspaceActions: FC<WorkspaceActionsProps> = ({
 	isUpdating,
 	isRestarting,
 	permissions,
-	sharingDisabled,
 	handleToggleFavorite,
 	handleStart,
 	handleStop,
@@ -57,10 +55,13 @@ export const WorkspaceActions: FC<WorkspaceActionsProps> = ({
 	handleDebug,
 	handleDormantActivate,
 }) => {
-	const { user } = useAuthenticated();
+	const {
+		permissions: { viewDeploymentConfig },
+		user,
+	} = useAuthenticated();
 	const { data: deployment } = useQuery({
 		...deploymentConfig(),
-		enabled: permissions.deploymentConfig,
+		enabled: viewDeploymentConfig,
 	});
 	const { actions, canCancel, canAcceptJobs } = abilitiesByWorkspaceStatus(
 		workspace,
@@ -191,7 +192,7 @@ export const WorkspaceActions: FC<WorkspaceActionsProps> = ({
 				onToggle={handleToggleFavorite}
 			/>
 
-			{!sharingDisabled && (
+			{permissions.shareWorkspace && (
 				<ShareButton
 					workspace={workspace}
 					canUpdatePermissions={permissions.updateWorkspace}

@@ -1,8 +1,4 @@
-import type { ProvisionerDaemon, ProvisionerKey } from "api/typesGenerated";
-import { Badge } from "components/Badge/Badge";
-import { Button } from "components/Button/Button";
-import { TableCell, TableRow } from "components/Table/Table";
-import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import {
 	ProvisionerTag,
 	ProvisionerTags,
@@ -12,6 +8,10 @@ import { type FC, useState } from "react";
 import { Link as RouterLink } from "react-router";
 import { cn } from "utils/cn";
 import { relativeTime } from "utils/time";
+import type { ProvisionerDaemon, ProvisionerKey } from "#/api/typesGenerated";
+import { Badge } from "#/components/Badge/Badge";
+import { Button } from "#/components/Button/Button";
+import { TableCell, TableRow } from "#/components/Table/Table";
 
 type ProvisionerKeyRowProps = {
 	readonly provisionerKey: ProvisionerKey;
@@ -39,7 +39,9 @@ export const ProvisionerKeyRow: FC<ProvisionerKeyRowProps> = ({
 						])}
 						onClick={() => setIsOpen((v) => !v)}
 					>
-						{isOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
+						<ChevronRightIcon
+							className={cn("mr-4 transition-transform", isOpen && "rotate-90")}
+						/>
 						<span className="sr-only">({isOpen ? "Hide" : "Show more"})</span>
 						{provisionerKey.name}
 					</Button>

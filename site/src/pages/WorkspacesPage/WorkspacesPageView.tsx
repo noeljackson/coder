@@ -1,33 +1,31 @@
-import { hasError, isApiValidationError } from "api/errors";
-import type { Template, Workspace } from "api/typesGenerated";
-import { ErrorAlert } from "components/Alert/ErrorAlert";
-import { Button } from "components/Button/Button";
+import { CloudIcon, PlayIcon, SquareIcon, TrashIcon } from "lucide-react";
+import { WorkspacesTable } from "pages/WorkspacesPage/WorkspacesTable";
+import type { FC } from "react";
+import type { UseQueryResult } from "react-query";
+import { mustUpdateWorkspace } from "utils/workspace";
+import { hasError, isApiValidationError } from "#/api/errors";
+import type { Template, Workspace } from "#/api/typesGenerated";
+import { ErrorAlert } from "#/components/Alert/ErrorAlert";
+import { ChevronDownIcon } from "#/components/AnimatedIcons/ChevronDown";
+import { Button } from "#/components/Button/Button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-} from "components/DropdownMenu/DropdownMenu";
-import { EmptyState } from "components/EmptyState/EmptyState";
-import { Margins } from "components/Margins/Margins";
-import { PageHeader, PageHeaderTitle } from "components/PageHeader/PageHeader";
-import { PaginationAmount } from "components/PaginationWidget/PaginationAmount";
-import { PaginationWidgetBase } from "components/PaginationWidget/PaginationWidgetBase";
-import { Spinner } from "components/Spinner/Spinner";
-import { Stack } from "components/Stack/Stack";
-import { TableToolbar } from "components/TableToolbar/TableToolbar";
+} from "#/components/DropdownMenu/DropdownMenu";
+import { EmptyState } from "#/components/EmptyState/EmptyState";
+import { Margins } from "#/components/Margins/Margins";
 import {
-	ChevronDownIcon,
-	CloudIcon,
-	PlayIcon,
-	SquareIcon,
-	TrashIcon,
-} from "lucide-react";
-import { WorkspacesTable } from "pages/WorkspacesPage/WorkspacesTable";
-import type { FC } from "react";
-import type { UseQueryResult } from "react-query";
-import { mustUpdateWorkspace } from "utils/workspace";
+	PageHeader,
+	PageHeaderTitle,
+} from "#/components/PageHeader/PageHeader";
+import { PaginationAmount } from "#/components/PaginationWidget/PaginationAmount";
+import { PaginationWidgetBase } from "#/components/PaginationWidget/PaginationWidgetBase";
+import { Spinner } from "#/components/Spinner/Spinner";
+import { Stack } from "#/components/Stack/Stack";
+import { TableToolbar } from "#/components/TableToolbar/TableToolbar";
 import {
 	type WorkspaceFilterState,
 	WorkspacesFilter,
@@ -60,7 +58,6 @@ interface WorkspacesPageViewProps {
 	onBatchUpdateTransition: () => void;
 	onBatchStartTransition: () => void;
 	onBatchStopTransition: () => void;
-	canCheckWorkspaces: boolean;
 	templatesFetchStatus: TemplateQuery["status"];
 	templates: TemplateQuery["data"];
 	canCreateTemplate: boolean;
@@ -84,7 +81,6 @@ export const WorkspacesPageView: FC<WorkspacesPageViewProps> = ({
 	onBatchStopTransition,
 	onBatchStartTransition,
 	isRunningBatchAction,
-	canCheckWorkspaces,
 	templates,
 	templatesFetchStatus,
 	canCreateTemplate,
@@ -231,7 +227,6 @@ export const WorkspacesPageView: FC<WorkspacesPageViewProps> = ({
 					isUsingFilter={filterState.filter.used}
 					checkedWorkspaces={checkedWorkspaces}
 					onCheckChange={onCheckChange}
-					canCheckWorkspaces={canCheckWorkspaces}
 					templates={templates}
 					onActionSuccess={onActionSuccess}
 					onActionError={onActionError}

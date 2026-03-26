@@ -15,19 +15,19 @@ import {
 	withProxyProvider,
 } from "testHelpers/storybook";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import dayjs from "dayjs";
+import uniqueId from "lodash/uniqueId";
+import { expect, within } from "storybook/test";
 import {
 	type Workspace,
 	type WorkspaceStatus,
 	WorkspaceStatuses,
-} from "api/typesGenerated";
+} from "#/api/typesGenerated";
 import {
 	getDefaultFilterProps,
 	MockMenu,
-} from "components/Filter/storyHelpers";
-import { DEFAULT_RECORDS_PER_PAGE } from "components/PaginationWidget/utils";
-import dayjs from "dayjs";
-import uniqueId from "lodash/uniqueId";
-import { expect, within } from "storybook/test";
+} from "#/components/Filter/storyHelpers";
+import { DEFAULT_RECORDS_PER_PAGE } from "#/components/PaginationWidget/utils";
 import type { WorkspaceFilterState } from "./filter/WorkspacesFilter";
 import { WorkspacesPageView } from "./WorkspacesPageView";
 
@@ -168,7 +168,6 @@ const meta: Meta<typeof WorkspacesPageView> = {
 		limit: DEFAULT_RECORDS_PER_PAGE,
 		filterState: defaultFilterProps,
 		checkedWorkspaces: [],
-		canCheckWorkspaces: true,
 		templates: mockTemplates,
 		templatesFetchStatus: "success",
 		count: 13,
@@ -402,7 +401,6 @@ export const WithCheckedWorkspaces: Story = {
 	args: {
 		workspaces: allWorkspaces.slice(0, 5),
 		checkedWorkspaces: allWorkspaces.slice(0, 2),
-		canCheckWorkspaces: true,
 		count: 5,
 	},
 };
