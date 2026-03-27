@@ -1,13 +1,13 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { getPreferredProxy } from "contexts/ProxyContext";
 import {
 	MockPrimaryWorkspaceProxy,
 	MockWorkspace,
 	MockWorkspaceAgent,
 	MockWorkspaceApp,
 	MockWorkspaceProxies,
-} from "testHelpers/entities";
-import { withGlobalSnackbar, withProxyProvider } from "testHelpers/storybook";
-import type { Meta, StoryObj } from "@storybook/react-vite";
-import { getPreferredProxy } from "contexts/ProxyContext";
+} from "#/testHelpers/entities";
+import { withProxyProvider, withToaster } from "#/testHelpers/storybook";
 import { AppLink } from "./AppLink";
 
 const meta: Meta<typeof AppLink> = {
@@ -65,7 +65,7 @@ export const ExternalApp: Story = {
 };
 
 export const ExternalAppNotInstalled: Story = {
-	decorators: [withGlobalSnackbar],
+	decorators: [withToaster],
 	args: {
 		workspace: MockWorkspace,
 		app: {

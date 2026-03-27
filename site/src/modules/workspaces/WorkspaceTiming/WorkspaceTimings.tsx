@@ -1,16 +1,16 @@
 import type { Interpolation, Theme } from "@emotion/react";
 import Collapse from "@mui/material/Collapse";
 import Skeleton from "@mui/material/Skeleton";
+import sortBy from "lodash/sortBy";
+import uniqBy from "lodash/uniqBy";
+import { type FC, useState } from "react";
 import type {
 	AgentConnectionTiming,
 	AgentScriptTiming,
 	ProvisionerTiming,
-} from "api/typesGenerated";
-import { Button } from "components/Button/Button";
-import sortBy from "lodash/sortBy";
-import uniqBy from "lodash/uniqBy";
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
-import { type FC, useState } from "react";
+} from "#/api/typesGenerated";
+import { ChevronDownIcon } from "#/components/AnimatedIcons/ChevronDown";
+import { Button } from "#/components/Button/Button";
 import {
 	calcDuration,
 	formatTime,
@@ -107,7 +107,7 @@ export const WorkspaceTimings: FC<WorkspaceTimingsProps> = ({
 				css={styles.collapseTrigger}
 				onClick={() => setIsOpen((o) => !o)}
 			>
-				{isOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
+				<ChevronDownIcon open={isOpen} className="size-4 mr-4" />
 				<span>Build timeline</span>
 				<span
 					css={(theme) => ({
