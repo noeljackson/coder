@@ -1,13 +1,16 @@
 import type { Interpolation, Theme } from "@emotion/react";
 import Skeleton from "@mui/material/Skeleton";
-import { hasError, isApiValidationError } from "api/errors";
-import type { Template, TemplateExample } from "api/typesGenerated";
-import { ErrorAlert } from "components/Alert/ErrorAlert";
-import { Avatar } from "components/Avatar/Avatar";
-import { AvatarData } from "components/Avatar/AvatarData";
-import { AvatarDataSkeleton } from "components/Avatar/AvatarDataSkeleton";
-import { DeprecatedBadge } from "components/Badges/Badges";
-import { Button } from "components/Button/Button";
+import { ArrowRightIcon, PlusIcon } from "lucide-react";
+import type { FC } from "react";
+import { Link as RouterLink, useNavigate } from "react-router";
+import { hasError, isApiValidationError } from "#/api/errors";
+import type { Template, TemplateExample } from "#/api/typesGenerated";
+import { ErrorAlert } from "#/components/Alert/ErrorAlert";
+import { Avatar } from "#/components/Avatar/Avatar";
+import { AvatarData } from "#/components/Avatar/AvatarData";
+import { AvatarDataSkeleton } from "#/components/Avatar/AvatarDataSkeleton";
+import { DeprecatedBadge } from "#/components/Badges/Badges";
+import { Button } from "#/components/Button/Button";
 import {
 	HelpTooltip,
 	HelpTooltipContent,
@@ -16,14 +19,14 @@ import {
 	HelpTooltipLinksGroup,
 	HelpTooltipText,
 	HelpTooltipTitle,
-} from "components/HelpTooltip/HelpTooltip";
-import { Margins } from "components/Margins/Margins";
+} from "#/components/HelpTooltip/HelpTooltip";
+import { Margins } from "#/components/Margins/Margins";
 import {
 	PageHeader,
 	PageHeaderSubtitle,
 	PageHeaderTitle,
-} from "components/PageHeader/PageHeader";
-import { Stack } from "components/Stack/Stack";
+} from "#/components/PageHeader/PageHeader";
+import { Stack } from "#/components/Stack/Stack";
 import {
 	Table,
 	TableBody,
@@ -31,23 +34,20 @@ import {
 	TableHead,
 	TableHeader,
 	TableRow,
-} from "components/Table/Table";
+} from "#/components/Table/Table";
 import {
 	TableLoaderSkeleton,
 	TableRowSkeleton,
-} from "components/TableLoader/TableLoader";
-import { useClickableTableRow } from "hooks/useClickableTableRow";
-import { ArrowRightIcon, PlusIcon } from "lucide-react";
-import { linkToTemplate, useLinks } from "modules/navigation";
-import type { WorkspacePermissions } from "modules/permissions/workspaces";
-import type { FC } from "react";
-import { Link as RouterLink, useNavigate } from "react-router";
-import { createDayString } from "utils/createDayString";
-import { docs } from "utils/docs";
+} from "#/components/TableLoader/TableLoader";
+import { useClickableTableRow } from "#/hooks/useClickableTableRow";
+import { linkToTemplate, useLinks } from "#/modules/navigation";
+import type { WorkspacePermissions } from "#/modules/permissions/workspaces";
+import { createDayString } from "#/utils/createDayString";
+import { docs } from "#/utils/docs";
 import {
 	formatTemplateActiveDevelopers,
 	formatTemplateBuildTime,
-} from "utils/templates";
+} from "#/utils/templates";
 import { EmptyTemplates } from "./EmptyTemplates";
 import { TemplatesFilter } from "./TemplatesFilter";
 import type { TemplateFilterState } from "./TemplatesPage";
@@ -82,6 +82,49 @@ const TemplateHelpTooltip: FC = () => {
 				</HelpTooltipLinksGroup>
 			</HelpTooltipContent>
 		</HelpTooltip>
+	);
+};
+
+interface TemplateActionsProps {
+	template: Template;
+	workspacePermissions: Record<string, WorkspacePermissions> | undefined;
+	templatePageLink: string;
+}
+
+const TemplateActions: FC<TemplateActionsProps> = ({
+	template,
+	workspacePermissions,
+	templatePageLink,
+}) => {
+	if (template.deleted) {
+		return null;
+	}
+
+	if (template.deprecated) {
+		return <DeprecatedBadge />;
+	}
+
+	if (
+		!workspacePermissions?.[template.organization_id]?.createWorkspaceForUserID
+	) {
+		return null;
+	}
+
+	return (
+		<Button
+			asChild
+			variant="outline"
+			size="sm"
+			title={`Create a workspace using the ${template.display_name} template`}
+			onClick={(e) => {
+				e.stopPropagation();
+			}}
+		>
+			<RouterLink to={`${templatePageLink}/workspace`}>
+				<ArrowRightIcon />
+				Create Workspace
+			</RouterLink>
+		</Button>
 	);
 };
 
@@ -149,25 +192,11 @@ const TemplateRow: FC<TemplateRowProps> = ({
 			</TableCell>
 
 			<TableCell css={styles.actionCell}>
-				{template.deprecated ? (
-					<DeprecatedBadge />
-				) : workspacePermissions?.[template.organization_id]
-						?.createWorkspaceForUserID ? (
-					<Button
-						asChild
-						variant="outline"
-						size="sm"
-						title={`Create a workspace using the ${template.display_name} template`}
-						onClick={(e) => {
-							e.stopPropagation();
-						}}
-					>
-						<RouterLink to={`${templatePageLink}/workspace`}>
-							<ArrowRightIcon />
-							Create Workspace
-						</RouterLink>
-					</Button>
-				) : null}
+				<TemplateActions
+					template={template}
+					workspacePermissions={workspacePermissions}
+					templatePageLink={templatePageLink}
+				/>
 			</TableCell>
 		</TableRow>
 	);
