@@ -1,31 +1,4 @@
-import type {
-	ProvisionerJobLog,
-	WorkspaceAgent,
-	WorkspaceBuild,
-} from "api/typesGenerated";
-import { Alert } from "components/Alert/Alert";
-import { ErrorAlert } from "components/Alert/ErrorAlert";
-import { Loader } from "components/Loader/Loader";
-import { Margins } from "components/Margins/Margins";
-import {
-	FullWidthPageHeader,
-	PageHeaderSubtitle,
-	PageHeaderTitle,
-} from "components/PageHeader/FullWidthPageHeader";
-import { Stack } from "components/Stack/Stack";
-import { Stats, StatsItem } from "components/Stats/Stats";
-import { TAB_PADDING_X, TabLink, Tabs, TabsList } from "components/Tabs/Tabs";
-import { useSearchParamsKey } from "hooks/useSearchParamsKey";
 import { ExternalLinkIcon } from "lucide-react";
-import { BuildAvatar } from "modules/builds/BuildAvatar/BuildAvatar";
-import { DashboardFullPage } from "modules/dashboard/DashboardLayout";
-import { AgentLogs } from "modules/resources/AgentLogs/AgentLogs";
-import { useAgentLogs } from "modules/resources/useAgentLogs";
-import {
-	WorkspaceBuildData,
-	WorkspaceBuildDataSkeleton,
-} from "modules/workspaces/WorkspaceBuildData/WorkspaceBuildData";
-import { WorkspaceBuildLogs } from "modules/workspaces/WorkspaceBuildLogs/WorkspaceBuildLogs";
 import {
 	type FC,
 	type HTMLProps,
@@ -34,9 +7,36 @@ import {
 	useRef,
 } from "react";
 import { Link } from "react-router";
-import { cn } from "utils/cn";
-import { formatDate } from "utils/time";
-import { displayWorkspaceBuildDuration } from "utils/workspace";
+import type {
+	ProvisionerJobLog,
+	WorkspaceAgent,
+	WorkspaceBuild,
+} from "#/api/typesGenerated";
+import { Alert } from "#/components/Alert/Alert";
+import { ErrorAlert } from "#/components/Alert/ErrorAlert";
+import { Loader } from "#/components/Loader/Loader";
+import { Margins } from "#/components/Margins/Margins";
+import {
+	FullWidthPageHeader,
+	PageHeaderSubtitle,
+	PageHeaderTitle,
+} from "#/components/PageHeader/FullWidthPageHeader";
+import { Stack } from "#/components/Stack/Stack";
+import { Stats, StatsItem } from "#/components/Stats/Stats";
+import { TAB_PADDING_X, TabLink, Tabs, TabsList } from "#/components/Tabs/Tabs";
+import { useSearchParamsKey } from "#/hooks/useSearchParamsKey";
+import { BuildAvatar } from "#/modules/builds/BuildAvatar/BuildAvatar";
+import { DashboardFullPage } from "#/modules/dashboard/DashboardLayout";
+import { AgentLogs } from "#/modules/resources/AgentLogs/AgentLogs";
+import { useAgentLogs } from "#/modules/resources/useAgentLogs";
+import {
+	WorkspaceBuildData,
+	WorkspaceBuildDataSkeleton,
+} from "#/modules/workspaces/WorkspaceBuildData/WorkspaceBuildData";
+import { WorkspaceBuildLogs } from "#/modules/workspaces/WorkspaceBuildLogs/WorkspaceBuildLogs";
+import { cn } from "#/utils/cn";
+import { formatDate } from "#/utils/time";
+import { displayWorkspaceBuildDuration } from "#/utils/workspace";
 import { Sidebar, SidebarCaption, SidebarItem } from "./Sidebar";
 
 export const LOGS_TAB_KEY = "logs";
@@ -151,7 +151,7 @@ export const WorkspaceBuildPageView: FC<WorkspaceBuildPageViewProps> = ({
 				</Sidebar>
 
 				<ScrollArea>
-					<div className="flex items-center justify-between border-b border-solid border-border">
+					<div className="flex items-center justify-between border-0 border-b border-solid border-border">
 						<Tabs active={tabState.value}>
 							<TabsList className="gap-0">
 								<TabLink
@@ -179,7 +179,7 @@ export const WorkspaceBuildPageView: FC<WorkspaceBuildPageViewProps> = ({
 								href={`/api/v2/workspacebuilds/${build.id}/logs?format=text`}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="flex items-center gap-1 px-4 pb-2 text-xs text-content-secondary hover:text-content-primary"
+								className="flex items-center gap-1 px-4 text-xs text-content-secondary hover:text-content-primary"
 							>
 								View raw logs
 								<ExternalLinkIcon className="size-3" />
@@ -190,7 +190,7 @@ export const WorkspaceBuildPageView: FC<WorkspaceBuildPageViewProps> = ({
 								href={`/api/v2/workspaceagents/${selectedAgent.id}/logs?format=text`}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="flex items-center gap-1 px-4 pb-2 text-xs text-content-secondary hover:text-content-primary"
+								className="flex items-center gap-1 px-4 text-xs text-content-secondary hover:text-content-primary"
 							>
 								View raw logs
 								<ExternalLinkIcon className="size-3" />

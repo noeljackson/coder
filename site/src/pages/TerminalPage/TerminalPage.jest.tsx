@@ -1,17 +1,17 @@
 import "jest-canvas-mock";
+import { waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import WS from "jest-websocket-mock";
+import { HttpResponse, http } from "msw";
+import { API } from "#/api/api";
 import {
 	MockUserOwner,
 	MockWorkspace,
 	MockWorkspaceAgent,
-} from "testHelpers/entities";
-import { renderWithAuth } from "testHelpers/renderHelpers";
-import { server } from "testHelpers/server";
-import { waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { API } from "api/api";
-import WS from "jest-websocket-mock";
-import { HttpResponse, http } from "msw";
-import TerminalPage, { Language } from "./TerminalPage";
+} from "#/testHelpers/entities";
+import { renderWithAuth } from "#/testHelpers/renderHelpers";
+import { server } from "#/testHelpers/server";
+import TerminalPage from "./TerminalPage";
 
 const renderTerminal = async (
 	route = `/${MockUserOwner.username}/${MockWorkspace.name}/terminal`,
@@ -83,7 +83,7 @@ describe("TerminalPage", () => {
 
 		const { container } = await renderTerminal();
 
-		await expectTerminalText(container, Language.workspaceErrorMessagePrefix);
+		await expectTerminalText(container, "Unable to fetch workspace: ");
 	});
 
 	it("shows reconnect message when websocket fails", async () => {

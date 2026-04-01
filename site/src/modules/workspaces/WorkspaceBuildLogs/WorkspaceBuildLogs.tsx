@@ -1,7 +1,4 @@
 import type { Interpolation, Theme } from "@emotion/react";
-import type { ProvisionerJobLog, WorkspaceBuild } from "api/typesGenerated";
-import type { Line } from "components/Logs/LogLine";
-import { DEFAULT_LOG_LINE_SIDE_PADDING, Logs } from "components/Logs/Logs";
 import dayjs from "dayjs";
 import {
 	type FC,
@@ -10,11 +7,11 @@ import {
 	useLayoutEffect,
 	useRef,
 } from "react";
-import { BODY_FONT_FAMILY } from "theme/constants";
-
-const Language = {
-	seconds: "seconds",
-};
+import type { ProvisionerJobLog, WorkspaceBuild } from "#/api/typesGenerated";
+import type { Line } from "#/components/Logs/LogLine";
+import { DEFAULT_LOG_LINE_SIDE_PADDING, Logs } from "#/components/Logs/Logs";
+import { BODY_FONT_FAMILY } from "#/theme/constants";
+import { cn } from "#/utils/cn";
 
 type Stage = ProvisionerJobLog["stage"];
 type LogsGroupedByStage = Record<Stage, ProvisionerJobLog[]>;
@@ -74,7 +71,7 @@ export const WorkspaceBuildLogs: FC<WorkspaceBuildLogsProps> = ({
 	return (
 		<div
 			ref={ref}
-			className="font-mono border border-border rounded-lg"
+			className={cn("font-mono border border-border rounded-lg", className)}
 			{...attrs}
 		>
 			{Object.entries(groupedLogsByStage).map(([stage, logs]) => {
@@ -97,9 +94,7 @@ export const WorkspaceBuildLogs: FC<WorkspaceBuildLogsProps> = ({
 						>
 							<div>{stage}</div>
 							{shouldDisplayDuration && (
-								<div css={styles.duration}>
-									{duration} {Language.seconds}
-								</div>
+								<div css={styles.duration}>{duration} seconds</div>
 							)}
 						</div>
 						{!isEmpty && <Logs hideTimestamps={hideTimestamps} lines={lines} />}
