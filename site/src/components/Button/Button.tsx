@@ -2,15 +2,15 @@
  * Copied from shadc/ui on 11/06/2024
  * @see {@link https://ui.shadcn.com/docs/components/button}
  */
-import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "utils/cn";
+import { Slot } from "radix-ui";
+import { cn } from "#/utils/cn";
 
 // Be careful when changing the child styles from the button such as images
 // because they can override the styles from other components like Avatar.
 const buttonVariants = cva(
 	`
-	inline-flex items-center justify-center gap-1 whitespace-nowrap font-sans
+	group inline-flex items-center justify-center gap-1 whitespace-nowrap font-sans
 	border-solid rounded-md transition-colors shrink-0
 	text-sm font-medium cursor-pointer no-underline
 	focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-content-link
@@ -69,7 +69,7 @@ export const Button: React.FC<ButtonProps> = ({
 	asChild = false,
 	...props
 }) => {
-	const Comp = asChild ? Slot : "button";
+	const Comp = asChild ? Slot.Root : "button";
 
 	// We want `type` to default to `"button"` when the component is not being
 	// used as a `Slot`. The default behavior of any given `<button>` element is
