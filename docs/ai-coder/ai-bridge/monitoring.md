@@ -1,6 +1,6 @@
 # Monitoring
 
-AI Bridge records the last `user` prompt, token usage, and every tool invocation for each intercepted request. Each capture is tied to a single "interception" that maps back to the authenticated Coder identity, making it easy to attribute spend and behaviour.
+AI Bridge records the last `user` prompt, token usage, model reasoning, and every tool invocation for each intercepted request. Each capture is tied to a single "interception" that maps back to the authenticated Coder identity, making it easy to attribute spend and behaviour.
 
 ![User Prompt logging](../../images/aibridge/grafana_user_prompts_logging.png)
 
@@ -10,21 +10,48 @@ We provide an example Grafana dashboard that you can import as a starting point 
 
 These logs and metrics can be used to determine usage patterns, track costs, and evaluate tooling adoption.
 
+## Structured Logging
+
+AI Bridge can emit structured logs for every interception event to your
+existing log pipeline. This is useful for exporting data to external SIEM or
+observability platforms. See [Structured Logging](./setup.md#structured-logging)
+in the setup guide for configuration and a full list of record types.
+
 ## Exporting Data
 
 AI Bridge interception data can be exported for external analysis, compliance reporting, or integration with log aggregation systems.
 
 ### REST API
 
-You can retrieve AI Bridge interceptions via the Coder API with filtering and pagination support.
+You can retrieve AI Bridge sessions via the Coder API, with filtering and pagination support.
 
 ```sh
-curl -X GET "https://coder.example.com/api/v2/aibridge/interceptions?q=initiator:me" \
+curl -X GET "https://coder.example.com/api/v2/aibridge/sessions" \
   -H "Coder-Session-Token: $CODER_SESSION_TOKEN"
 ```
 
 Available query filters:
 
+- `client` - Filter by client name.
+  <details>
+  <summary>Possible <code>client</code> values</summary>
+
+  > [!NOTE]
+  > Client classification is done on best effort basis using the `User-Agent` header;
+  not all clients send these headers in an easily-identifiable manner.
+
+  - `Claude Code`
+  - `Codex`
+  - `Zed`
+  - `GitHub Copilot (VS Code)`
+  - `GitHub Copilot (CLI)`
+  - `Kilo Code`
+  - `Mux`
+  - `Roo Code`
+  - `Cursor`
+  - `Unknown`
+
+  </details><br>
 - `initiator` - Filter by user ID or username
 - `provider` - Filter by AI provider (e.g., `openai`, `anthropic`)
 - `model` - Filter by model name
@@ -108,7 +135,8 @@ Example trace of an interception using Jaeger backend:
 
 ### Capturing Logs in Traces
 
-> **Note:** Enabling log capture may generate a large volume of trace events.
+> [!NOTE]
+> Enabling log capture may generate a large volume of trace events.
 
 To include log messages as trace events, enable trace log capture
 by setting `CODER_TRACE_LOGS` environment variable or using
