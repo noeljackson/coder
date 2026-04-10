@@ -65,13 +65,32 @@
 				}
 			}
 		},
-		"/aibridge/interceptions": {
+		"/aibridge/clients": {
 			"get": {
+				"produces": ["application/json"],
+				"tags": ["AI Bridge"],
+				"summary": "List AI Bridge clients",
+				"operationId": "list-ai-bridge-clients",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						}
+					}
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/aibridge/interceptions": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["AI Bridge"],
 				"summary": "List AI Bridge interceptions",
@@ -109,16 +128,135 @@
 							"$ref": "#/definitions/codersdk.AIBridgeListInterceptionsResponse"
 						}
 					}
-				}
-			}
-		},
-		"/appearance": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
+				]
+			}
+		},
+		"/aibridge/models": {
+			"get": {
+				"produces": ["application/json"],
+				"tags": ["AI Bridge"],
+				"summary": "List AI Bridge models",
+				"operationId": "list-ai-bridge-models",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			}
+		},
+		"/aibridge/sessions": {
+			"get": {
+				"produces": ["application/json"],
+				"tags": ["AI Bridge"],
+				"summary": "List AI Bridge sessions",
+				"operationId": "list-ai-bridge-sessions",
+				"parameters": [
+					{
+						"type": "string",
+						"description": "Search query in the format `key:value`. Available keys are: initiator, provider, model, client, session_id, started_after, started_before.",
+						"name": "q",
+						"in": "query"
+					},
+					{
+						"type": "integer",
+						"description": "Page limit",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"type": "string",
+						"description": "Cursor pagination after session ID (cannot be used with offset)",
+						"name": "after_session_id",
+						"in": "query"
+					},
+					{
+						"type": "integer",
+						"description": "Offset pagination (cannot be used with after_session_id)",
+						"name": "offset",
+						"in": "query"
+					}
 				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"$ref": "#/definitions/codersdk.AIBridgeListSessionsResponse"
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			}
+		},
+		"/aibridge/sessions/{session_id}": {
+			"get": {
+				"produces": ["application/json"],
+				"tags": ["AI Bridge"],
+				"summary": "Get AI Bridge session threads",
+				"operationId": "get-ai-bridge-session-threads",
+				"parameters": [
+					{
+						"type": "string",
+						"description": "Session ID (client_session_id or interception UUID)",
+						"name": "session_id",
+						"in": "path",
+						"required": true
+					},
+					{
+						"type": "string",
+						"description": "Thread pagination cursor (forward/older)",
+						"name": "after_id",
+						"in": "query"
+					},
+					{
+						"type": "string",
+						"description": "Thread pagination cursor (backward/newer)",
+						"name": "before_id",
+						"in": "query"
+					},
+					{
+						"type": "integer",
+						"description": "Number of threads per page (default 50)",
+						"name": "limit",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"$ref": "#/definitions/codersdk.AIBridgeSessionThreadsResponse"
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			}
+		},
+		"/appearance": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get appearance",
@@ -130,14 +268,14 @@
 							"$ref": "#/definitions/codersdk.AppearanceConfig"
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -161,16 +299,16 @@
 							"$ref": "#/definitions/codersdk.UpdateAppearanceConfig"
 						}
 					}
-				}
-			}
-		},
-		"/applications/auth-redirect": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/applications/auth-redirect": {
+			"get": {
 				"tags": ["Applications"],
 				"summary": "Redirect to URI with encrypted API key",
 				"operationId": "redirect-to-uri-with-encrypted-api-key",
@@ -186,16 +324,16 @@
 					"307": {
 						"description": "Temporary Redirect"
 					}
-				}
-			}
-		},
-		"/applications/host": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/applications/host": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Applications"],
 				"summary": "Get applications host",
@@ -208,16 +346,16 @@
 							"$ref": "#/definitions/codersdk.AppHostResponse"
 						}
 					}
-				}
-			}
-		},
-		"/applications/reconnecting-pty-signed-token": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/applications/reconnecting-pty-signed-token": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -242,6 +380,11 @@
 						}
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -249,11 +392,6 @@
 		},
 		"/audit": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Audit"],
 				"summary": "Get audit logs",
@@ -286,16 +424,16 @@
 							"$ref": "#/definitions/codersdk.AuditLogResponse"
 						}
 					}
-				}
-			}
-		},
-		"/audit/testgenerate": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/audit/testgenerate": {
+			"post": {
 				"consumes": ["application/json"],
 				"tags": ["Audit"],
 				"summary": "Generate fake audit log",
@@ -316,6 +454,11 @@
 						"description": "No Content"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -339,11 +482,6 @@
 		},
 		"/authcheck": {
 			"post": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Authorization"],
@@ -367,7 +505,12 @@
 							"$ref": "#/definitions/codersdk.AuthorizationResponse"
 						}
 					}
-				}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
 			}
 		},
 		"/buildinfo": {
@@ -386,13 +529,48 @@
 				}
 			}
 		},
-		"/connectionlog": {
+		"/chats/insights/pull-requests": {
 			"get": {
+				"produces": ["application/json"],
+				"tags": ["Chats"],
+				"summary": "Get PR insights",
+				"operationId": "get-pr-insights",
+				"parameters": [
+					{
+						"type": "string",
+						"description": "Start date (RFC3339)",
+						"name": "start_date",
+						"in": "query",
+						"required": true
+					},
+					{
+						"type": "string",
+						"description": "End date (RFC3339)",
+						"name": "end_date",
+						"in": "query",
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"$ref": "#/definitions/codersdk.PRInsightsResponse"
+						}
+					}
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
 				],
+				"x-apidocgen": {
+					"skip": true
+				}
+			}
+		},
+		"/connectionlog": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get connection logs",
@@ -425,16 +603,16 @@
 							"$ref": "#/definitions/codersdk.ConnectionLogResponse"
 						}
 					}
-				}
-			}
-		},
-		"/csp/reports": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/csp/reports": {
+			"post": {
 				"consumes": ["application/json"],
 				"tags": ["General"],
 				"summary": "Report CSP violations",
@@ -454,16 +632,16 @@
 					"200": {
 						"description": "OK"
 					}
-				}
-			}
-		},
-		"/debug/coordinator": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/debug/coordinator": {
+			"get": {
 				"produces": ["text/html"],
 				"tags": ["Debug"],
 				"summary": "Debug Info Wireguard Coordinator",
@@ -472,16 +650,16 @@
 					"200": {
 						"description": "OK"
 					}
-				}
-			}
-		},
-		"/debug/derp/traffic": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/debug/derp/traffic": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Debug"],
 				"summary": "Debug DERP traffic",
@@ -497,6 +675,11 @@
 						}
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -504,11 +687,6 @@
 		},
 		"/debug/expvar": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Debug"],
 				"summary": "Debug expvar",
@@ -522,6 +700,11 @@
 						}
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -529,11 +712,6 @@
 		},
 		"/debug/health": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Debug"],
 				"summary": "Debug Info Deployment Health",
@@ -553,16 +731,16 @@
 							"$ref": "#/definitions/healthsdk.HealthcheckReport"
 						}
 					}
-				}
-			}
-		},
-		"/debug/health/settings": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/debug/health/settings": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Debug"],
 				"summary": "Get health settings",
@@ -574,14 +752,14 @@
 							"$ref": "#/definitions/healthsdk.HealthSettings"
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Debug"],
@@ -605,16 +783,16 @@
 							"$ref": "#/definitions/healthsdk.UpdateHealthSettings"
 						}
 					}
-				}
-			}
-		},
-		"/debug/metrics": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/debug/metrics": {
+			"get": {
 				"tags": ["Debug"],
 				"summary": "Debug metrics",
 				"operationId": "debug-metrics",
@@ -623,6 +801,11 @@
 						"description": "OK"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -630,11 +813,6 @@
 		},
 		"/debug/pprof": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"tags": ["Debug"],
 				"summary": "Debug pprof index",
 				"operationId": "debug-pprof-index",
@@ -643,6 +821,11 @@
 						"description": "OK"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -650,11 +833,6 @@
 		},
 		"/debug/pprof/cmdline": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"tags": ["Debug"],
 				"summary": "Debug pprof cmdline",
 				"operationId": "debug-pprof-cmdline",
@@ -663,6 +841,11 @@
 						"description": "OK"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -670,11 +853,6 @@
 		},
 		"/debug/pprof/profile": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"tags": ["Debug"],
 				"summary": "Debug pprof profile",
 				"operationId": "debug-pprof-profile",
@@ -683,6 +861,11 @@
 						"description": "OK"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -690,11 +873,6 @@
 		},
 		"/debug/pprof/symbol": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"tags": ["Debug"],
 				"summary": "Debug pprof symbol",
 				"operationId": "debug-pprof-symbol",
@@ -703,6 +881,11 @@
 						"description": "OK"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -710,11 +893,6 @@
 		},
 		"/debug/pprof/trace": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"tags": ["Debug"],
 				"summary": "Debug pprof trace",
 				"operationId": "debug-pprof-trace",
@@ -723,6 +901,31 @@
 						"description": "OK"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
+				"x-apidocgen": {
+					"skip": true
+				}
+			}
+		},
+		"/debug/profile": {
+			"post": {
+				"tags": ["Debug"],
+				"summary": "Collect debug profiles",
+				"operationId": "collect-debug-profiles",
+				"responses": {
+					"200": {
+						"description": "OK"
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -730,11 +933,6 @@
 		},
 		"/debug/tailnet": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["text/html"],
 				"tags": ["Debug"],
 				"summary": "Debug Info Tailnet",
@@ -743,16 +941,16 @@
 					"200": {
 						"description": "OK"
 					}
-				}
-			}
-		},
-		"/debug/ws": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/debug/ws": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Debug"],
 				"summary": "Debug Info Websocket Test",
@@ -765,6 +963,11 @@
 						}
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -772,11 +975,6 @@
 		},
 		"/debug/{user}/debug-link": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"tags": ["Agents"],
 				"summary": "Debug OIDC context for a user",
 				"operationId": "debug-oidc-context-for-a-user",
@@ -794,6 +992,11 @@
 						"description": "Success"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -801,11 +1004,6 @@
 		},
 		"/deployment/config": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["General"],
 				"summary": "Get deployment config",
@@ -817,16 +1015,16 @@
 							"$ref": "#/definitions/codersdk.DeploymentConfig"
 						}
 					}
-				}
-			}
-		},
-		"/deployment/ssh": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/deployment/ssh": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["General"],
 				"summary": "SSH Config",
@@ -838,16 +1036,16 @@
 							"$ref": "#/definitions/codersdk.SSHConfigResponse"
 						}
 					}
-				}
-			}
-		},
-		"/deployment/stats": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/deployment/stats": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["General"],
 				"summary": "Get deployment stats",
@@ -859,16 +1057,16 @@
 							"$ref": "#/definitions/codersdk.DeploymentStats"
 						}
 					}
-				}
-			}
-		},
-		"/derp-map": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/derp-map": {
+			"get": {
 				"tags": ["Agents"],
 				"summary": "Get DERP map updates",
 				"operationId": "get-derp-map-updates",
@@ -876,16 +1074,16 @@
 					"101": {
 						"description": "Switching Protocols"
 					}
-				}
-			}
-		},
-		"/entitlements": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/entitlements": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get entitlements",
@@ -897,16 +1095,91 @@
 							"$ref": "#/definitions/codersdk.Entitlements"
 						}
 					}
-				}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
 			}
 		},
-		"/experiments": {
+		"/experimental/chats/config/retention-days": {
 			"get": {
+				"produces": ["application/json"],
+				"tags": ["Chats"],
+				"summary": "Get chat retention days",
+				"operationId": "get-chat-retention-days",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"$ref": "#/definitions/codersdk.ChatRetentionDaysResponse"
+						}
+					}
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
 				],
+				"x-apidocgen": {
+					"skip": true
+				}
+			},
+			"put": {
+				"consumes": ["application/json"],
+				"tags": ["Chats"],
+				"summary": "Update chat retention days",
+				"operationId": "update-chat-retention-days",
+				"parameters": [
+					{
+						"description": "Request body",
+						"name": "request",
+						"in": "body",
+						"required": true,
+						"schema": {
+							"$ref": "#/definitions/codersdk.UpdateChatRetentionDaysRequest"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
+				"x-apidocgen": {
+					"skip": true
+				}
+			}
+		},
+		"/experimental/watch-all-workspacebuilds": {
+			"get": {
+				"produces": ["application/json"],
+				"tags": ["Workspaces"],
+				"summary": "Watch all workspace builds",
+				"operationId": "watch-all-workspace-builds",
+				"responses": {
+					"101": {
+						"description": "Switching Protocols"
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
+				"x-apidocgen": {
+					"skip": true
+				}
+			}
+		},
+		"/experiments": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["General"],
 				"summary": "Get enabled experiments",
@@ -921,16 +1194,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/experiments/available": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/experiments/available": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["General"],
 				"summary": "Get safe experiments",
@@ -945,16 +1218,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/external-auth": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/external-auth": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Git"],
 				"summary": "Get user external auths",
@@ -966,16 +1239,16 @@
 							"$ref": "#/definitions/codersdk.ExternalAuthLink"
 						}
 					}
-				}
-			}
-		},
-		"/external-auth/{externalauth}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/external-auth/{externalauth}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Git"],
 				"summary": "Get external auth by ID",
@@ -997,14 +1270,14 @@
 							"$ref": "#/definitions/codersdk.ExternalAuth"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"produces": ["application/json"],
 				"tags": ["Git"],
 				"summary": "Delete external auth user link by ID",
@@ -1026,16 +1299,16 @@
 							"$ref": "#/definitions/codersdk.DeleteExternalAuthByIDResponse"
 						}
 					}
-				}
-			}
-		},
-		"/external-auth/{externalauth}/device": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/external-auth/{externalauth}/device": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Git"],
 				"summary": "Get external auth device by ID.",
@@ -1057,14 +1330,14 @@
 							"$ref": "#/definitions/codersdk.ExternalAuthDevice"
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"tags": ["Git"],
 				"summary": "Post external auth device by ID",
 				"operationId": "post-external-auth-device-by-id",
@@ -1082,16 +1355,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/files": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/files": {
+			"post": {
 				"description": "Swagger notice: Swagger 2.0 doesn't support file upload with a `content-type` different than `application/x-www-form-urlencoded`.",
 				"consumes": ["application/x-tar"],
 				"produces": ["application/json"],
@@ -1128,16 +1401,16 @@
 							"$ref": "#/definitions/codersdk.UploadResponse"
 						}
 					}
-				}
-			}
-		},
-		"/files/{fileID}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/files/{fileID}": {
+			"get": {
 				"tags": ["Files"],
 				"summary": "Get file by ID",
 				"operationId": "get-file-by-id",
@@ -1155,16 +1428,16 @@
 					"200": {
 						"description": "OK"
 					}
-				}
-			}
-		},
-		"/groups": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/groups": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get groups",
@@ -1202,16 +1475,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/groups/{group}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/groups/{group}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get group by ID",
@@ -1223,6 +1496,12 @@
 						"name": "group",
 						"in": "path",
 						"required": true
+					},
+					{
+						"type": "boolean",
+						"description": "Exclude members from the response",
+						"name": "exclude_members",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -1232,14 +1511,14 @@
 							"$ref": "#/definitions/codersdk.Group"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Delete group by name",
@@ -1260,14 +1539,14 @@
 							"$ref": "#/definitions/codersdk.Group"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -1298,7 +1577,67 @@
 							"$ref": "#/definitions/codersdk.Group"
 						}
 					}
-				}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			}
+		},
+		"/groups/{group}/members": {
+			"get": {
+				"produces": ["application/json"],
+				"tags": ["Enterprise"],
+				"summary": "Get group members by group ID",
+				"operationId": "get-group-members-by-group-id",
+				"parameters": [
+					{
+						"type": "string",
+						"description": "Group id",
+						"name": "group",
+						"in": "path",
+						"required": true
+					},
+					{
+						"type": "string",
+						"description": "Member search query",
+						"name": "q",
+						"in": "query"
+					},
+					{
+						"type": "string",
+						"format": "uuid",
+						"description": "After ID",
+						"name": "after_id",
+						"in": "query"
+					},
+					{
+						"type": "integer",
+						"description": "Page limit",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"type": "integer",
+						"description": "Page offset",
+						"name": "offset",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"$ref": "#/definitions/codersdk.GroupMembersResponse"
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
 			}
 		},
 		"/init-script/{os}/{arch}": {
@@ -1332,11 +1671,6 @@
 		},
 		"/insights/daus": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Insights"],
 				"summary": "Get deployment DAUs",
@@ -1357,16 +1691,16 @@
 							"$ref": "#/definitions/codersdk.DAUsResponse"
 						}
 					}
-				}
-			}
-		},
-		"/insights/templates": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/insights/templates": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Insights"],
 				"summary": "Get insights about templates",
@@ -1414,16 +1748,16 @@
 							"$ref": "#/definitions/codersdk.TemplateInsightsResponse"
 						}
 					}
-				}
-			}
-		},
-		"/insights/user-activity": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/insights/user-activity": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Insights"],
 				"summary": "Get insights about user activity",
@@ -1463,16 +1797,16 @@
 							"$ref": "#/definitions/codersdk.UserActivityInsightsResponse"
 						}
 					}
-				}
-			}
-		},
-		"/insights/user-latency": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/insights/user-latency": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Insights"],
 				"summary": "Get insights about user latency",
@@ -1512,27 +1846,32 @@
 							"$ref": "#/definitions/codersdk.UserLatencyInsightsResponse"
 						}
 					}
-				}
-			}
-		},
-		"/insights/user-status-counts": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/insights/user-status-counts": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Insights"],
 				"summary": "Get insights about user status counts",
 				"operationId": "get-insights-about-user-status-counts",
 				"parameters": [
 					{
+						"type": "string",
+						"description": "IANA timezone name (e.g. America/St_Johns)",
+						"name": "timezone",
+						"in": "query"
+					},
+					{
 						"type": "integer",
-						"description": "Time-zone offset (e.g. -2)",
+						"description": "Deprecated: Time-zone offset (e.g. -2). Use timezone instead.",
 						"name": "tz_offset",
-						"in": "query",
-						"required": true
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -1542,16 +1881,16 @@
 							"$ref": "#/definitions/codersdk.GetUserStatusCountsResponse"
 						}
 					}
-				}
-			}
-		},
-		"/licenses": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/licenses": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get licenses",
@@ -1566,14 +1905,14 @@
 							}
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -1597,16 +1936,16 @@
 							"$ref": "#/definitions/codersdk.License"
 						}
 					}
-				}
-			}
-		},
-		"/licenses/refresh-entitlements": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/licenses/refresh-entitlements": {
+			"post": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Update license entitlements",
@@ -1618,16 +1957,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/licenses/{id}": {
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/licenses/{id}": {
+			"delete": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Delete license",
@@ -1646,16 +1985,16 @@
 					"200": {
 						"description": "OK"
 					}
-				}
-			}
-		},
-		"/notifications/custom": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/notifications/custom": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Notifications"],
@@ -1694,16 +2033,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/notifications/dispatch-methods": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/notifications/dispatch-methods": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Notifications"],
 				"summary": "Get notification dispatch methods",
@@ -1718,16 +2057,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/notifications/inbox": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/notifications/inbox": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Notifications"],
 				"summary": "List inbox notifications",
@@ -1766,16 +2105,16 @@
 							"$ref": "#/definitions/codersdk.ListInboxNotificationsResponse"
 						}
 					}
-				}
-			}
-		},
-		"/notifications/inbox/mark-all-as-read": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/notifications/inbox/mark-all-as-read": {
+			"put": {
 				"tags": ["Notifications"],
 				"summary": "Mark all unread notifications as read",
 				"operationId": "mark-all-unread-notifications-as-read",
@@ -1783,16 +2122,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/notifications/inbox/watch": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/notifications/inbox/watch": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Notifications"],
 				"summary": "Watch for new inbox notifications",
@@ -1831,16 +2170,16 @@
 							"$ref": "#/definitions/codersdk.GetInboxNotificationResponse"
 						}
 					}
-				}
-			}
-		},
-		"/notifications/inbox/{id}/read-status": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/notifications/inbox/{id}/read-status": {
+			"put": {
 				"produces": ["application/json"],
 				"tags": ["Notifications"],
 				"summary": "Update read status of a notification",
@@ -1861,16 +2200,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/notifications/settings": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/notifications/settings": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Notifications"],
 				"summary": "Get notifications settings",
@@ -1882,14 +2221,14 @@
 							"$ref": "#/definitions/codersdk.NotificationsSettings"
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Notifications"],
@@ -1916,16 +2255,16 @@
 					"304": {
 						"description": "Not Modified"
 					}
-				}
-			}
-		},
-		"/notifications/templates/custom": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/notifications/templates/custom": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Notifications"],
 				"summary": "Get custom notification templates",
@@ -1946,16 +2285,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/notifications/templates/system": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/notifications/templates/system": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Notifications"],
 				"summary": "Get system notification templates",
@@ -1976,16 +2315,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/notifications/templates/{notification_template}/method": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/notifications/templates/{notification_template}/method": {
+			"put": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Update notification template dispatch method",
@@ -2006,16 +2345,16 @@
 					"304": {
 						"description": "Not modified"
 					}
-				}
-			}
-		},
-		"/notifications/test": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/notifications/test": {
+			"post": {
 				"tags": ["Notifications"],
 				"summary": "Send a test notification",
 				"operationId": "send-a-test-notification",
@@ -2023,16 +2362,16 @@
 					"200": {
 						"description": "OK"
 					}
-				}
-			}
-		},
-		"/oauth2-provider/apps": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/oauth2-provider/apps": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get OAuth2 applications.",
@@ -2055,14 +2394,14 @@
 							}
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -2086,16 +2425,16 @@
 							"$ref": "#/definitions/codersdk.OAuth2ProviderApp"
 						}
 					}
-				}
-			}
-		},
-		"/oauth2-provider/apps/{app}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/oauth2-provider/apps/{app}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get OAuth2 application.",
@@ -2116,14 +2455,14 @@
 							"$ref": "#/definitions/codersdk.OAuth2ProviderApp"
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -2154,14 +2493,14 @@
 							"$ref": "#/definitions/codersdk.OAuth2ProviderApp"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"tags": ["Enterprise"],
 				"summary": "Delete OAuth2 application.",
 				"operationId": "delete-oauth2-application",
@@ -2178,16 +2517,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/oauth2-provider/apps/{app}/secrets": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/oauth2-provider/apps/{app}/secrets": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get OAuth2 application secrets.",
@@ -2211,14 +2550,14 @@
 							}
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Create OAuth2 application secret.",
@@ -2242,16 +2581,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/oauth2-provider/apps/{app}/secrets/{secretID}": {
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/oauth2-provider/apps/{app}/secrets/{secretID}": {
+			"delete": {
 				"tags": ["Enterprise"],
 				"summary": "Delete OAuth2 application secret.",
 				"operationId": "delete-oauth2-application-secret",
@@ -2275,16 +2614,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/oauth2/authorize": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/oauth2/authorize": {
+			"get": {
 				"tags": ["Enterprise"],
 				"summary": "OAuth2 authorization request (GET - show authorization page).",
 				"operationId": "oauth2-authorization-request-get",
@@ -2328,14 +2667,14 @@
 					"200": {
 						"description": "Returns HTML authorization page"
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"tags": ["Enterprise"],
 				"summary": "OAuth2 authorization request (POST - process authorization).",
 				"operationId": "oauth2-authorization-request-post",
@@ -2379,7 +2718,12 @@
 					"302": {
 						"description": "Returns redirect with authorization code"
 					}
-				}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
 			}
 		},
 		"/oauth2/clients/{client_id}": {
@@ -2579,11 +2923,6 @@
 				}
 			},
 			"delete": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"tags": ["Enterprise"],
 				"summary": "Delete OAuth2 application tokens.",
 				"operationId": "delete-oauth2-application-tokens",
@@ -2600,16 +2939,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/organizations": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Organizations"],
 				"summary": "Get organizations",
@@ -2624,14 +2963,14 @@
 							}
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Organizations"],
@@ -2655,16 +2994,16 @@
 							"$ref": "#/definitions/codersdk.Organization"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Organizations"],
 				"summary": "Get organization by ID",
@@ -2686,14 +3025,14 @@
 							"$ref": "#/definitions/codersdk.Organization"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"produces": ["application/json"],
 				"tags": ["Organizations"],
 				"summary": "Delete organization",
@@ -2714,14 +3053,14 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Organizations"],
@@ -2752,16 +3091,16 @@
 							"$ref": "#/definitions/codersdk.Organization"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/groups": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/groups": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get groups by organization",
@@ -2786,14 +3125,14 @@
 							}
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -2824,16 +3163,16 @@
 							"$ref": "#/definitions/codersdk.Group"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/groups/{groupName}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/groups/{groupName}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get group by organization and group name",
@@ -2862,16 +3201,79 @@
 							"$ref": "#/definitions/codersdk.Group"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/members": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
+				]
+			}
+		},
+		"/organizations/{organization}/groups/{groupName}/members": {
+			"get": {
+				"produces": ["application/json"],
+				"tags": ["Enterprise"],
+				"summary": "Get group members by organization and group name",
+				"operationId": "get-group-members-by-organization-and-group-name",
+				"parameters": [
+					{
+						"type": "string",
+						"format": "uuid",
+						"description": "Organization ID",
+						"name": "organization",
+						"in": "path",
+						"required": true
+					},
+					{
+						"type": "string",
+						"description": "Group name",
+						"name": "groupName",
+						"in": "path",
+						"required": true
+					},
+					{
+						"type": "string",
+						"description": "Member search query",
+						"name": "q",
+						"in": "query"
+					},
+					{
+						"type": "string",
+						"format": "uuid",
+						"description": "After ID",
+						"name": "after_id",
+						"in": "query"
+					},
+					{
+						"type": "integer",
+						"description": "Page limit",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"type": "integer",
+						"description": "Page offset",
+						"name": "offset",
+						"in": "query"
+					}
 				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"$ref": "#/definitions/codersdk.GroupMembersResponse"
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			}
+		},
+		"/organizations/{organization}/members": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Members"],
 				"summary": "List organization members",
@@ -2896,16 +3298,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/members/roles": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/members/roles": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Members"],
 				"summary": "Get member roles by organization",
@@ -2930,14 +3332,14 @@
 							}
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Members"],
@@ -2972,14 +3374,14 @@
 							}
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Members"],
@@ -3014,16 +3416,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/members/roles/{roleName}": {
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/members/roles/{roleName}": {
+			"delete": {
 				"produces": ["application/json"],
 				"tags": ["Members"],
 				"summary": "Delete a custom organization role",
@@ -3055,16 +3457,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/members/{user}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/members/{user}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Members"],
 				"summary": "Get organization member",
@@ -3092,14 +3494,14 @@
 							"$ref": "#/definitions/codersdk.OrganizationMemberWithUserData"
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"produces": ["application/json"],
 				"tags": ["Members"],
 				"summary": "Add organization member",
@@ -3127,14 +3529,14 @@
 							"$ref": "#/definitions/codersdk.OrganizationMember"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"tags": ["Members"],
 				"summary": "Remove organization member",
 				"operationId": "remove-organization-member",
@@ -3158,16 +3560,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/members/{user}/roles": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/members/{user}/roles": {
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Members"],
@@ -3205,16 +3607,16 @@
 							"$ref": "#/definitions/codersdk.OrganizationMember"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/members/{user}/workspace-quota": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/members/{user}/workspace-quota": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get workspace quota by user",
@@ -3243,16 +3645,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceQuota"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/members/{user}/workspaces": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/members/{user}/workspaces": {
+			"post": {
 				"description": "Create a new workspace using a template. The request must\nspecify either the Template ID or the Template Version ID,\nnot both. If the Template ID is specified, the active version\nof the template will be used.",
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
@@ -3293,16 +3695,75 @@
 							"$ref": "#/definitions/codersdk.Workspace"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/paginated-members": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
+				]
+			}
+		},
+		"/organizations/{organization}/members/{user}/workspaces/available-users": {
+			"get": {
+				"produces": ["application/json"],
+				"tags": ["Workspaces"],
+				"summary": "Get users available for workspace creation",
+				"operationId": "get-users-available-for-workspace-creation",
+				"parameters": [
+					{
+						"type": "string",
+						"format": "uuid",
+						"description": "Organization ID",
+						"name": "organization",
+						"in": "path",
+						"required": true
+					},
+					{
+						"type": "string",
+						"description": "User ID, name, or me",
+						"name": "user",
+						"in": "path",
+						"required": true
+					},
+					{
+						"type": "string",
+						"description": "Search query",
+						"name": "q",
+						"in": "query"
+					},
+					{
+						"type": "integer",
+						"description": "Limit results",
+						"name": "limit",
+						"in": "query"
+					},
+					{
+						"type": "integer",
+						"description": "Offset for pagination",
+						"name": "offset",
+						"in": "query"
+					}
 				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"type": "array",
+							"items": {
+								"$ref": "#/definitions/codersdk.MinimalUser"
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			}
+		},
+		"/organizations/{organization}/paginated-members": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Members"],
 				"summary": "Paginated organization members",
@@ -3314,6 +3775,19 @@
 						"name": "organization",
 						"in": "path",
 						"required": true
+					},
+					{
+						"type": "string",
+						"description": "Member search query",
+						"name": "q",
+						"in": "query"
+					},
+					{
+						"type": "string",
+						"format": "uuid",
+						"description": "After ID",
+						"name": "after_id",
+						"in": "query"
 					},
 					{
 						"type": "integer",
@@ -3338,16 +3812,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/provisionerdaemons": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/provisionerdaemons": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Provisioning"],
 				"summary": "Get provisioner daemons",
@@ -3416,16 +3890,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/provisionerdaemons/serve": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/provisionerdaemons/serve": {
+			"get": {
 				"tags": ["Enterprise"],
 				"summary": "Serve provisioner daemon",
 				"operationId": "serve-provisioner-daemon",
@@ -3443,16 +3917,16 @@
 					"101": {
 						"description": "Switching Protocols"
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/provisionerjobs": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/provisionerjobs": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Organizations"],
 				"summary": "Get provisioner jobs",
@@ -3528,16 +4002,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/provisionerjobs/{job}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/provisionerjobs/{job}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Organizations"],
 				"summary": "Get provisioner job",
@@ -3567,16 +4041,16 @@
 							"$ref": "#/definitions/codersdk.ProvisionerJob"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/provisionerkeys": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/provisionerkeys": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "List provisioner key",
@@ -3600,14 +4074,14 @@
 							}
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Create provisioner key",
@@ -3628,16 +4102,16 @@
 							"$ref": "#/definitions/codersdk.CreateProvisionerKeyResponse"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/provisionerkeys/daemons": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/provisionerkeys/daemons": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "List provisioner key daemons",
@@ -3661,16 +4135,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/provisionerkeys/{provisionerkey}": {
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/provisionerkeys/{provisionerkey}": {
+			"delete": {
 				"tags": ["Enterprise"],
 				"summary": "Delete provisioner key",
 				"operationId": "delete-provisioner-key",
@@ -3694,16 +4168,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/settings/idpsync/available-fields": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/settings/idpsync/available-fields": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get the available organization idp sync claim fields",
@@ -3728,16 +4202,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/settings/idpsync/field-values": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/settings/idpsync/field-values": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get the organization idp sync claim field values",
@@ -3770,16 +4244,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/settings/idpsync/groups": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/settings/idpsync/groups": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get group IdP Sync settings by organization",
@@ -3801,14 +4275,14 @@
 							"$ref": "#/definitions/codersdk.GroupSyncSettings"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -3840,16 +4314,16 @@
 							"$ref": "#/definitions/codersdk.GroupSyncSettings"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/settings/idpsync/groups/config": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/settings/idpsync/groups/config": {
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -3881,16 +4355,16 @@
 							"$ref": "#/definitions/codersdk.GroupSyncSettings"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/settings/idpsync/groups/mapping": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/settings/idpsync/groups/mapping": {
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -3922,16 +4396,16 @@
 							"$ref": "#/definitions/codersdk.GroupSyncSettings"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/settings/idpsync/roles": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/settings/idpsync/roles": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get role IdP Sync settings by organization",
@@ -3953,14 +4427,14 @@
 							"$ref": "#/definitions/codersdk.RoleSyncSettings"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -3992,16 +4466,16 @@
 							"$ref": "#/definitions/codersdk.RoleSyncSettings"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/settings/idpsync/roles/config": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/settings/idpsync/roles/config": {
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -4033,16 +4507,16 @@
 							"$ref": "#/definitions/codersdk.RoleSyncSettings"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/settings/idpsync/roles/mapping": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/settings/idpsync/roles/mapping": {
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -4074,16 +4548,16 @@
 							"$ref": "#/definitions/codersdk.RoleSyncSettings"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/settings/workspace-sharing": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/settings/workspace-sharing": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get workspace sharing settings for organization",
@@ -4105,14 +4579,14 @@
 							"$ref": "#/definitions/codersdk.WorkspaceSharingSettings"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -4133,7 +4607,7 @@
 						"in": "body",
 						"required": true,
 						"schema": {
-							"$ref": "#/definitions/codersdk.WorkspaceSharingSettings"
+							"$ref": "#/definitions/codersdk.UpdateWorkspaceSharingSettingsRequest"
 						}
 					}
 				],
@@ -4144,16 +4618,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceSharingSettings"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/templates": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/templates": {
+			"get": {
 				"description": "Returns a list of templates for the specified organization.\nBy default, only non-deprecated templates are returned.\nTo include deprecated templates, specify `deprecated:true` in the search query.",
 				"produces": ["application/json"],
 				"tags": ["Templates"],
@@ -4179,14 +4653,14 @@
 							}
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Templates"],
@@ -4217,16 +4691,16 @@
 							"$ref": "#/definitions/codersdk.Template"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/templates/examples": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/templates/examples": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template examples by organization",
@@ -4252,16 +4726,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/templates/{templatename}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/templates/{templatename}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get templates by organization and template name",
@@ -4290,16 +4764,16 @@
 							"$ref": "#/definitions/codersdk.Template"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/templates/{templatename}/versions/{templateversionname}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/templates/{templatename}/versions/{templateversionname}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template version by organization, template, and name",
@@ -4335,16 +4809,16 @@
 							"$ref": "#/definitions/codersdk.TemplateVersion"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/templates/{templatename}/versions/{templateversionname}/previous": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/templates/{templatename}/versions/{templateversionname}/previous": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get previous template version by organization, template, and name",
@@ -4380,16 +4854,16 @@
 							"$ref": "#/definitions/codersdk.TemplateVersion"
 						}
 					}
-				}
-			}
-		},
-		"/organizations/{organization}/templateversions": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/organizations/{organization}/templateversions": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Templates"],
@@ -4421,16 +4895,16 @@
 							"$ref": "#/definitions/codersdk.TemplateVersion"
 						}
 					}
-				}
-			}
-		},
-		"/prebuilds/settings": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/prebuilds/settings": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Prebuilds"],
 				"summary": "Get prebuilds settings",
@@ -4442,14 +4916,14 @@
 							"$ref": "#/definitions/codersdk.PrebuildsSettings"
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Prebuilds"],
@@ -4476,16 +4950,16 @@
 					"304": {
 						"description": "Not Modified"
 					}
-				}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
 			}
 		},
 		"/provisionerkeys/{provisionerkey}": {
 			"get": {
-				"security": [
-					{
-						"CoderProvisionerKey": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Fetch provisioner key details",
@@ -4506,16 +4980,16 @@
 							"$ref": "#/definitions/codersdk.ProvisionerKey"
 						}
 					}
-				}
+				},
+				"security": [
+					{
+						"CoderProvisionerKey": []
+					}
+				]
 			}
 		},
 		"/regions": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["WorkspaceProxies"],
 				"summary": "Get site-wide regions for workspace connections",
@@ -4527,16 +5001,16 @@
 							"$ref": "#/definitions/codersdk.RegionsResponse-codersdk_Region"
 						}
 					}
-				}
-			}
-		},
-		"/replicas": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/replicas": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get active replicas",
@@ -4551,7 +5025,12 @@
 							}
 						}
 					}
-				}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
 			}
 		},
 		"/scim/v2/ServiceProviderConfig": {
@@ -4569,11 +5048,6 @@
 		},
 		"/scim/v2/Users": {
 			"get": {
-				"security": [
-					{
-						"Authorization": []
-					}
-				],
 				"produces": ["application/scim+json"],
 				"tags": ["Enterprise"],
 				"summary": "SCIM 2.0: Get users",
@@ -4582,14 +5056,14 @@
 					"200": {
 						"description": "OK"
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"Authorization": []
 					}
-				],
+				]
+			},
+			"post": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "SCIM 2.0: Create new user",
@@ -4612,16 +5086,16 @@
 							"$ref": "#/definitions/coderd.SCIMUser"
 						}
 					}
-				}
-			}
-		},
-		"/scim/v2/Users/{id}": {
-			"get": {
+				},
 				"security": [
 					{
 						"Authorization": []
 					}
-				],
+				]
+			}
+		},
+		"/scim/v2/Users/{id}": {
+			"get": {
 				"produces": ["application/scim+json"],
 				"tags": ["Enterprise"],
 				"summary": "SCIM 2.0: Get user by ID",
@@ -4640,14 +5114,14 @@
 					"404": {
 						"description": "Not Found"
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"Authorization": []
 					}
-				],
+				]
+			},
+			"put": {
 				"produces": ["application/scim+json"],
 				"tags": ["Enterprise"],
 				"summary": "SCIM 2.0: Replace user account",
@@ -4678,14 +5152,14 @@
 							"$ref": "#/definitions/codersdk.User"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"Authorization": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"produces": ["application/scim+json"],
 				"tags": ["Enterprise"],
 				"summary": "SCIM 2.0: Update user account",
@@ -4716,16 +5190,16 @@
 							"$ref": "#/definitions/codersdk.User"
 						}
 					}
-				}
+				},
+				"security": [
+					{
+						"Authorization": []
+					}
+				]
 			}
 		},
 		"/settings/idpsync/available-fields": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get the available idp sync claim fields",
@@ -4750,16 +5224,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/settings/idpsync/field-values": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/settings/idpsync/field-values": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get the idp sync claim field values",
@@ -4792,16 +5266,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/settings/idpsync/organization": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/settings/idpsync/organization": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get organization IdP Sync settings",
@@ -4813,14 +5287,14 @@
 							"$ref": "#/definitions/codersdk.OrganizationSyncSettings"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -4844,16 +5318,16 @@
 							"$ref": "#/definitions/codersdk.OrganizationSyncSettings"
 						}
 					}
-				}
-			}
-		},
-		"/settings/idpsync/organization/config": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/settings/idpsync/organization/config": {
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -4877,16 +5351,16 @@
 							"$ref": "#/definitions/codersdk.OrganizationSyncSettings"
 						}
 					}
-				}
-			}
-		},
-		"/settings/idpsync/organization/mapping": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/settings/idpsync/organization/mapping": {
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -4910,16 +5384,16 @@
 							"$ref": "#/definitions/codersdk.OrganizationSyncSettings"
 						}
 					}
-				}
-			}
-		},
-		"/tailnet": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/tailnet": {
+			"get": {
 				"tags": ["Agents"],
 				"summary": "User-scoped tailnet RPC connection",
 				"operationId": "user-scoped-tailnet-rpc-connection",
@@ -4927,16 +5401,16 @@
 					"101": {
 						"description": "Switching Protocols"
 					}
-				}
-			}
-		},
-		"/tasks": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/tasks": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Tasks"],
 				"summary": "List AI tasks",
@@ -4956,16 +5430,16 @@
 							"$ref": "#/definitions/codersdk.TasksListResponse"
 						}
 					}
-				}
-			}
-		},
-		"/tasks/{user}": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/tasks/{user}": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Tasks"],
@@ -4996,16 +5470,16 @@
 							"$ref": "#/definitions/codersdk.Task"
 						}
 					}
-				}
-			}
-		},
-		"/tasks/{user}/{task}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/tasks/{user}/{task}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Tasks"],
 				"summary": "Get AI task by ID or name",
@@ -5033,14 +5507,14 @@
 							"$ref": "#/definitions/codersdk.Task"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"tags": ["Tasks"],
 				"summary": "Delete AI task",
 				"operationId": "delete-ai-task",
@@ -5064,16 +5538,16 @@
 					"202": {
 						"description": "Accepted"
 					}
-				}
-			}
-		},
-		"/tasks/{user}/{task}/input": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/tasks/{user}/{task}/input": {
+			"patch": {
 				"consumes": ["application/json"],
 				"tags": ["Tasks"],
 				"summary": "Update AI task input",
@@ -5107,16 +5581,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/tasks/{user}/{task}/logs": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/tasks/{user}/{task}/logs": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Tasks"],
 				"summary": "Get AI task logs",
@@ -5144,17 +5618,17 @@
 							"$ref": "#/definitions/codersdk.TaskLogsResponse"
 						}
 					}
-				}
-			}
-		},
-		"/tasks/{user}/{task}/pause": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
-				"consumes": ["application/json"],
+				]
+			}
+		},
+		"/tasks/{user}/{task}/pause": {
+			"post": {
+				"produces": ["application/json"],
 				"tags": ["Tasks"],
 				"summary": "Pause task",
 				"operationId": "pause-task",
@@ -5182,17 +5656,17 @@
 							"$ref": "#/definitions/codersdk.PauseTaskResponse"
 						}
 					}
-				}
-			}
-		},
-		"/tasks/{user}/{task}/resume": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
-				"consumes": ["application/json"],
+				]
+			}
+		},
+		"/tasks/{user}/{task}/resume": {
+			"post": {
+				"produces": ["application/json"],
 				"tags": ["Tasks"],
 				"summary": "Resume task",
 				"operationId": "resume-task",
@@ -5220,16 +5694,16 @@
 							"$ref": "#/definitions/codersdk.ResumeTaskResponse"
 						}
 					}
-				}
-			}
-		},
-		"/tasks/{user}/{task}/send": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/tasks/{user}/{task}/send": {
+			"post": {
 				"consumes": ["application/json"],
 				"tags": ["Tasks"],
 				"summary": "Send input to AI task",
@@ -5263,16 +5737,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/templates": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templates": {
+			"get": {
 				"description": "Returns a list of templates.\nBy default, only non-deprecated templates are returned.\nTo include deprecated templates, specify `deprecated:true` in the search query.",
 				"produces": ["application/json"],
 				"tags": ["Templates"],
@@ -5288,16 +5762,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/templates/examples": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templates/examples": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template examples",
@@ -5312,16 +5786,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/templates/{template}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templates/{template}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template settings by ID",
@@ -5343,14 +5817,14 @@
 							"$ref": "#/definitions/codersdk.Template"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Delete template by ID",
@@ -5372,14 +5846,14 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Templates"],
@@ -5411,16 +5885,16 @@
 							"$ref": "#/definitions/codersdk.Template"
 						}
 					}
-				}
-			}
-		},
-		"/templates/{template}/acl": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templates/{template}/acl": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get template ACLs",
@@ -5442,14 +5916,14 @@
 							"$ref": "#/definitions/codersdk.TemplateACL"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -5481,16 +5955,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/templates/{template}/acl/available": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templates/{template}/acl/available": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get template available acl users/groups",
@@ -5515,16 +5989,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/templates/{template}/daus": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templates/{template}/daus": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template DAUs by ID",
@@ -5546,16 +6020,16 @@
 							"$ref": "#/definitions/codersdk.DAUsResponse"
 						}
 					}
-				}
-			}
-		},
-		"/templates/{template}/prebuilds/invalidate": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templates/{template}/prebuilds/invalidate": {
+			"post": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Invalidate presets for template",
@@ -5577,16 +6051,16 @@
 							"$ref": "#/definitions/codersdk.InvalidatePresetsResponse"
 						}
 					}
-				}
-			}
-		},
-		"/templates/{template}/versions": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templates/{template}/versions": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "List template versions by template ID",
@@ -5636,14 +6110,14 @@
 							}
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Templates"],
@@ -5675,16 +6149,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/templates/{template}/versions/archive": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templates/{template}/versions/archive": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Templates"],
@@ -5716,16 +6190,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/templates/{template}/versions/{templateversionname}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templates/{template}/versions/{templateversionname}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template version by template ID and name",
@@ -5757,16 +6231,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template version by ID",
@@ -5788,14 +6262,14 @@
 							"$ref": "#/definitions/codersdk.TemplateVersion"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Templates"],
@@ -5827,16 +6301,16 @@
 							"$ref": "#/definitions/codersdk.TemplateVersion"
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/archive": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/archive": {
+			"post": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Archive template version",
@@ -5858,16 +6332,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/cancel": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/cancel": {
+			"patch": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Cancel template version by ID",
@@ -5889,16 +6363,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/dry-run": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/dry-run": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Templates"],
@@ -5930,16 +6404,16 @@
 							"$ref": "#/definitions/codersdk.ProvisionerJob"
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/dry-run/{jobID}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/dry-run/{jobID}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template version dry-run by job ID",
@@ -5969,16 +6443,16 @@
 							"$ref": "#/definitions/codersdk.ProvisionerJob"
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/dry-run/{jobID}/cancel": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/dry-run/{jobID}/cancel": {
+			"patch": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Cancel template version dry-run by job ID",
@@ -6008,16 +6482,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/dry-run/{jobID}/logs": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/dry-run/{jobID}/logs": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template version dry-run logs by job ID",
@@ -6075,16 +6549,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/dry-run/{jobID}/matched-provisioners": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/dry-run/{jobID}/matched-provisioners": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template version dry-run matched provisioners",
@@ -6114,16 +6588,16 @@
 							"$ref": "#/definitions/codersdk.MatchedProvisioners"
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/dry-run/{jobID}/resources": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/dry-run/{jobID}/resources": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template version dry-run resources by job ID",
@@ -6156,16 +6630,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/dynamic-parameters": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/dynamic-parameters": {
+			"get": {
 				"tags": ["Templates"],
 				"summary": "Open dynamic parameters WebSocket by template version",
 				"operationId": "open-dynamic-parameters-websocket-by-template-version",
@@ -6183,16 +6657,16 @@
 					"101": {
 						"description": "Switching Protocols"
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/dynamic-parameters/evaluate": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/dynamic-parameters/evaluate": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Templates"],
@@ -6224,16 +6698,16 @@
 							"$ref": "#/definitions/codersdk.DynamicParametersResponse"
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/external-auth": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/external-auth": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get external auth by template version",
@@ -6258,16 +6732,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/logs": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/logs": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get logs by template version",
@@ -6317,16 +6791,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/parameters": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/parameters": {
+			"get": {
 				"tags": ["Templates"],
 				"summary": "Removed: Get parameters by template version",
 				"operationId": "removed-get-parameters-by-template-version",
@@ -6344,16 +6818,16 @@
 					"200": {
 						"description": "OK"
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/presets": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/presets": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template version presets",
@@ -6378,16 +6852,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/resources": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/resources": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get resources by template version",
@@ -6412,16 +6886,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/rich-parameters": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/rich-parameters": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get rich parameters by template version",
@@ -6446,16 +6920,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/schema": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/schema": {
+			"get": {
 				"tags": ["Templates"],
 				"summary": "Removed: Get schema by template version",
 				"operationId": "removed-get-schema-by-template-version",
@@ -6473,16 +6947,16 @@
 					"200": {
 						"description": "OK"
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/unarchive": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/unarchive": {
+			"post": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Unarchive template version",
@@ -6504,16 +6978,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/templateversions/{templateversion}/variables": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/templateversions/{templateversion}/variables": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Templates"],
 				"summary": "Get template variables by template version",
@@ -6538,7 +7012,12 @@
 							}
 						}
 					}
-				}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
 			}
 		},
 		"/updatecheck": {
@@ -6559,11 +7038,6 @@
 		},
 		"/users": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get users",
@@ -6602,14 +7076,14 @@
 							"$ref": "#/definitions/codersdk.GetUsersResponse"
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Users"],
@@ -6633,16 +7107,16 @@
 							"$ref": "#/definitions/codersdk.User"
 						}
 					}
-				}
-			}
-		},
-		"/users/authmethods": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/authmethods": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get authentication methods",
@@ -6654,16 +7128,16 @@
 							"$ref": "#/definitions/codersdk.AuthMethods"
 						}
 					}
-				}
-			}
-		},
-		"/users/first": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/first": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Check initial user created",
@@ -6675,14 +7149,14 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Users"],
@@ -6706,7 +7180,12 @@
 							"$ref": "#/definitions/codersdk.CreateFirstUserResponse"
 						}
 					}
-				}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
 			}
 		},
 		"/users/login": {
@@ -6739,11 +7218,6 @@
 		},
 		"/users/logout": {
 			"post": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Log out user",
@@ -6755,16 +7229,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/users/oauth2/github/callback": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/oauth2/github/callback": {
+			"get": {
 				"tags": ["Users"],
 				"summary": "OAuth 2.0 GitHub Callback",
 				"operationId": "oauth-20-github-callback",
@@ -6772,16 +7246,16 @@
 					"307": {
 						"description": "Temporary Redirect"
 					}
-				}
-			}
-		},
-		"/users/oauth2/github/device": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/oauth2/github/device": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get Github device auth.",
@@ -6793,16 +7267,37 @@
 							"$ref": "#/definitions/codersdk.ExternalAuthDevice"
 						}
 					}
-				}
-			}
-		},
-		"/users/oidc/callback": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/oidc-claims": {
+			"get": {
+				"produces": ["application/json"],
+				"tags": ["Users"],
+				"summary": "Get OIDC claims for the authenticated user",
+				"operationId": "get-oidc-claims-for-the-authenticated-user",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"$ref": "#/definitions/codersdk.OIDCClaimsResponse"
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			}
+		},
+		"/users/oidc/callback": {
+			"get": {
 				"tags": ["Users"],
 				"summary": "OpenID Connect Callback",
 				"operationId": "openid-connect-callback",
@@ -6810,7 +7305,12 @@
 					"307": {
 						"description": "Temporary Redirect"
 					}
-				}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
 			}
 		},
 		"/users/otp/change-password": {
@@ -6863,11 +7363,6 @@
 		},
 		"/users/roles": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Members"],
 				"summary": "Get site member roles",
@@ -6882,16 +7377,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/users/validate-password": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/validate-password": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Authorization"],
@@ -6915,16 +7410,16 @@
 							"$ref": "#/definitions/codersdk.ValidateUserPasswordResponse"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get user by name",
@@ -6945,14 +7440,14 @@
 							"$ref": "#/definitions/codersdk.User"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"tags": ["Users"],
 				"summary": "Delete user",
 				"operationId": "delete-user",
@@ -6969,16 +7464,16 @@
 					"200": {
 						"description": "OK"
 					}
-				}
-			}
-		},
-		"/users/{user}/appearance": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/appearance": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get user appearance settings",
@@ -6999,14 +7494,14 @@
 							"$ref": "#/definitions/codersdk.UserAppearanceSettings"
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Users"],
@@ -7037,16 +7532,16 @@
 							"$ref": "#/definitions/codersdk.UserAppearanceSettings"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/autofill-parameters": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/autofill-parameters": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get autofill build parameters for user",
@@ -7077,16 +7572,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/convert-login": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/convert-login": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Authorization"],
@@ -7117,16 +7612,16 @@
 							"$ref": "#/definitions/codersdk.OAuthConversionResponse"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/gitsshkey": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/gitsshkey": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get user Git SSH key",
@@ -7147,14 +7642,14 @@
 							"$ref": "#/definitions/codersdk.GitSSHKey"
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Regenerate user SSH key",
@@ -7175,16 +7670,16 @@
 							"$ref": "#/definitions/codersdk.GitSSHKey"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/keys": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/keys": {
+			"post": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Create new session key",
@@ -7205,16 +7700,16 @@
 							"$ref": "#/definitions/codersdk.GenerateAPIKeyResponse"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/keys/tokens": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/keys/tokens": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get user tokens",
@@ -7226,6 +7721,12 @@
 						"name": "user",
 						"in": "path",
 						"required": true
+					},
+					{
+						"type": "boolean",
+						"description": "Include expired tokens in the list",
+						"name": "include_expired",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -7238,14 +7739,14 @@
 							}
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Users"],
@@ -7276,16 +7777,16 @@
 							"$ref": "#/definitions/codersdk.GenerateAPIKeyResponse"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/keys/tokens/tokenconfig": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/keys/tokens/tokenconfig": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["General"],
 				"summary": "Get token config",
@@ -7306,16 +7807,16 @@
 							"$ref": "#/definitions/codersdk.TokenConfig"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/keys/tokens/{keyname}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/keys/tokens/{keyname}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get API key by token name",
@@ -7344,16 +7845,16 @@
 							"$ref": "#/definitions/codersdk.APIKey"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/keys/{keyid}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/keys/{keyid}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get API key by ID",
@@ -7382,14 +7883,14 @@
 							"$ref": "#/definitions/codersdk.APIKey"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"tags": ["Users"],
 				"summary": "Delete API key",
 				"operationId": "delete-api-key",
@@ -7414,16 +7915,62 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/users/{user}/login-type": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
+				]
+			}
+		},
+		"/users/{user}/keys/{keyid}/expire": {
+			"put": {
+				"tags": ["Users"],
+				"summary": "Expire API key",
+				"operationId": "expire-api-key",
+				"parameters": [
+					{
+						"type": "string",
+						"description": "User ID, name, or me",
+						"name": "user",
+						"in": "path",
+						"required": true
+					},
+					{
+						"type": "string",
+						"format": "string",
+						"description": "Key ID",
+						"name": "keyid",
+						"in": "path",
+						"required": true
+					}
 				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					},
+					"404": {
+						"description": "Not Found",
+						"schema": {
+							"$ref": "#/definitions/codersdk.Response"
+						}
+					},
+					"500": {
+						"description": "Internal Server Error",
+						"schema": {
+							"$ref": "#/definitions/codersdk.Response"
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			}
+		},
+		"/users/{user}/login-type": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get user login type",
@@ -7444,16 +7991,16 @@
 							"$ref": "#/definitions/codersdk.UserLoginType"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/notifications/preferences": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/notifications/preferences": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Notifications"],
 				"summary": "Get user notification preferences",
@@ -7477,14 +8024,14 @@
 							}
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Notifications"],
@@ -7518,16 +8065,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/organizations": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/organizations": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get organizations by user",
@@ -7551,16 +8098,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/organizations/{organizationname}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/organizations/{organizationname}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get organization by user and organization name",
@@ -7588,16 +8135,16 @@
 							"$ref": "#/definitions/codersdk.Organization"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/password": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/password": {
+			"put": {
 				"consumes": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Update user password",
@@ -7624,16 +8171,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/users/{user}/preferences": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/preferences": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get user preference settings",
@@ -7654,14 +8201,14 @@
 							"$ref": "#/definitions/codersdk.UserPreferenceSettings"
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Users"],
@@ -7692,16 +8239,16 @@
 							"$ref": "#/definitions/codersdk.UserPreferenceSettings"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/profile": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/profile": {
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Users"],
@@ -7732,16 +8279,16 @@
 							"$ref": "#/definitions/codersdk.User"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/quiet-hours": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/quiet-hours": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get user quiet hours schedule",
@@ -7766,14 +8313,14 @@
 							}
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -7808,16 +8355,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/roles": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/roles": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Get user roles",
@@ -7838,14 +8385,14 @@
 							"$ref": "#/definitions/codersdk.User"
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Users"],
@@ -7876,16 +8423,200 @@
 							"$ref": "#/definitions/codersdk.User"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/status/activate": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
+				]
+			}
+		},
+		"/users/{user}/secrets": {
+			"get": {
+				"produces": ["application/json"],
+				"tags": ["Secrets"],
+				"summary": "List user secrets",
+				"operationId": "list-user-secrets",
+				"parameters": [
+					{
+						"type": "string",
+						"description": "User ID, username, or me",
+						"name": "user",
+						"in": "path",
+						"required": true
+					}
 				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"type": "array",
+							"items": {
+								"$ref": "#/definitions/codersdk.UserSecret"
+							}
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			},
+			"post": {
+				"consumes": ["application/json"],
+				"produces": ["application/json"],
+				"tags": ["Secrets"],
+				"summary": "Create a new user secret",
+				"operationId": "create-a-new-user-secret",
+				"parameters": [
+					{
+						"type": "string",
+						"description": "User ID, username, or me",
+						"name": "user",
+						"in": "path",
+						"required": true
+					},
+					{
+						"description": "Create secret request",
+						"name": "request",
+						"in": "body",
+						"required": true,
+						"schema": {
+							"$ref": "#/definitions/codersdk.CreateUserSecretRequest"
+						}
+					}
+				],
+				"responses": {
+					"201": {
+						"description": "Created",
+						"schema": {
+							"$ref": "#/definitions/codersdk.UserSecret"
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			}
+		},
+		"/users/{user}/secrets/{name}": {
+			"get": {
+				"produces": ["application/json"],
+				"tags": ["Secrets"],
+				"summary": "Get a user secret by name",
+				"operationId": "get-a-user-secret-by-name",
+				"parameters": [
+					{
+						"type": "string",
+						"description": "User ID, username, or me",
+						"name": "user",
+						"in": "path",
+						"required": true
+					},
+					{
+						"type": "string",
+						"description": "Secret name",
+						"name": "name",
+						"in": "path",
+						"required": true
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"$ref": "#/definitions/codersdk.UserSecret"
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			},
+			"delete": {
+				"tags": ["Secrets"],
+				"summary": "Delete a user secret",
+				"operationId": "delete-a-user-secret",
+				"parameters": [
+					{
+						"type": "string",
+						"description": "User ID, username, or me",
+						"name": "user",
+						"in": "path",
+						"required": true
+					},
+					{
+						"type": "string",
+						"description": "Secret name",
+						"name": "name",
+						"in": "path",
+						"required": true
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "No Content"
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			},
+			"patch": {
+				"consumes": ["application/json"],
+				"produces": ["application/json"],
+				"tags": ["Secrets"],
+				"summary": "Update a user secret",
+				"operationId": "update-a-user-secret",
+				"parameters": [
+					{
+						"type": "string",
+						"description": "User ID, username, or me",
+						"name": "user",
+						"in": "path",
+						"required": true
+					},
+					{
+						"type": "string",
+						"description": "Secret name",
+						"name": "name",
+						"in": "path",
+						"required": true
+					},
+					{
+						"description": "Update secret request",
+						"name": "request",
+						"in": "body",
+						"required": true,
+						"schema": {
+							"$ref": "#/definitions/codersdk.UpdateUserSecretRequest"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"schema": {
+							"$ref": "#/definitions/codersdk.UserSecret"
+						}
+					}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
+			}
+		},
+		"/users/{user}/status/activate": {
+			"put": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Activate user account",
@@ -7906,16 +8637,16 @@
 							"$ref": "#/definitions/codersdk.User"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/status/suspend": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/status/suspend": {
+			"put": {
 				"produces": ["application/json"],
 				"tags": ["Users"],
 				"summary": "Suspend user account",
@@ -7936,16 +8667,16 @@
 							"$ref": "#/definitions/codersdk.User"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/webpush/subscription": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/webpush/subscription": {
+			"post": {
 				"consumes": ["application/json"],
 				"tags": ["Notifications"],
 				"summary": "Create user webpush subscription",
@@ -7973,16 +8704,16 @@
 						"description": "No Content"
 					}
 				},
-				"x-apidocgen": {
-					"skip": true
-				}
-			},
-			"delete": {
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
 				],
+				"x-apidocgen": {
+					"skip": true
+				}
+			},
+			"delete": {
 				"consumes": ["application/json"],
 				"tags": ["Notifications"],
 				"summary": "Delete user webpush subscription",
@@ -8010,6 +8741,11 @@
 						"description": "No Content"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -8017,11 +8753,6 @@
 		},
 		"/users/{user}/webpush/test": {
 			"post": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"tags": ["Notifications"],
 				"summary": "Send a test push notification",
 				"operationId": "send-a-test-push-notification",
@@ -8039,6 +8770,11 @@
 						"description": "No Content"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -8046,11 +8782,6 @@
 		},
 		"/users/{user}/workspace/{workspacename}": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "Get workspace metadata by user and workspace name",
@@ -8084,16 +8815,16 @@
 							"$ref": "#/definitions/codersdk.Workspace"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/workspace/{workspacename}/builds/{buildnumber}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/workspace/{workspacename}/builds/{buildnumber}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Builds"],
 				"summary": "Get workspace build by user, workspace name, and build number",
@@ -8129,16 +8860,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceBuild"
 						}
 					}
-				}
-			}
-		},
-		"/users/{user}/workspaces": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/users/{user}/workspaces": {
+			"post": {
 				"description": "Create a new workspace using a template. The request must\nspecify either the Template ID or the Template Version ID,\nnot both. If the Template ID is specified, the active version\nof the template will be used.",
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
@@ -8170,16 +8901,16 @@
 							"$ref": "#/definitions/codersdk.Workspace"
 						}
 					}
-				}
-			}
-		},
-		"/workspace-quota/{user}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspace-quota/{user}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get workspace quota by user deprecated",
@@ -8201,16 +8932,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceQuota"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/aws-instance-identity": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/aws-instance-identity": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Agents"],
@@ -8234,16 +8965,16 @@
 							"$ref": "#/definitions/agentsdk.AuthenticateResponse"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/azure-instance-identity": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/azure-instance-identity": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Agents"],
@@ -8267,16 +8998,16 @@
 							"$ref": "#/definitions/agentsdk.AuthenticateResponse"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/connection": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/connection": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Get connection info for workspace agent generic",
@@ -8289,6 +9020,11 @@
 						}
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -8296,11 +9032,6 @@
 		},
 		"/workspaceagents/google-instance-identity": {
 			"post": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Agents"],
@@ -8324,21 +9055,22 @@
 							"$ref": "#/definitions/agentsdk.AuthenticateResponse"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/me/app-status": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/me/app-status": {
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Patch workspace agent app status",
 				"operationId": "patch-workspace-agent-app-status",
+				"deprecated": true,
 				"parameters": [
 					{
 						"description": "app status",
@@ -8357,16 +9089,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/me/external-auth": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/me/external-auth": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Get workspace agent external auth",
@@ -8400,16 +9132,16 @@
 							"$ref": "#/definitions/agentsdk.ExternalAuthResponse"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/me/gitauth": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/me/gitauth": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Removed: Get workspace agent git auth",
@@ -8443,16 +9175,16 @@
 							"$ref": "#/definitions/agentsdk.ExternalAuthResponse"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/me/gitsshkey": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/me/gitsshkey": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Get workspace agent Git SSH key",
@@ -8464,16 +9196,16 @@
 							"$ref": "#/definitions/agentsdk.GitSSHKey"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/me/log-source": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/me/log-source": {
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Agents"],
@@ -8497,16 +9229,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceAgentLogSource"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/me/logs": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/me/logs": {
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Agents"],
@@ -8530,37 +9262,51 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/me/reinit": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/me/reinit": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Get workspace agent reinitialization",
 				"operationId": "get-workspace-agent-reinitialization",
+				"parameters": [
+					{
+						"type": "boolean",
+						"description": "Opt in to durable reinit checks",
+						"name": "wait",
+						"in": "query"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
 						"schema": {
 							"$ref": "#/definitions/agentsdk.ReinitializationEvent"
 						}
+					},
+					"409": {
+						"description": "Conflict",
+						"schema": {
+							"$ref": "#/definitions/codersdk.Response"
+						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/me/rpc": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/me/rpc": {
+			"get": {
 				"tags": ["Agents"],
 				"summary": "Workspace agent RPC API",
 				"operationId": "workspace-agent-rpc-api",
@@ -8569,6 +9315,11 @@
 						"description": "Switching Protocols"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -8576,11 +9327,6 @@
 		},
 		"/workspaceagents/me/tasks/{task}/log-snapshot": {
 			"post": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"consumes": ["application/json"],
 				"tags": ["Tasks"],
 				"summary": "Upload task log snapshot",
@@ -8616,16 +9362,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Get workspace agent by ID",
@@ -8647,16 +9393,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceAgent"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}/connection": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}/connection": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Get connection info for workspace agent",
@@ -8678,16 +9424,16 @@
 							"$ref": "#/definitions/workspacesdk.AgentConnectionInfo"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}/containers": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}/containers": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Get running containers for workspace agent",
@@ -8717,16 +9463,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceAgentListContainersResponse"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}/containers/devcontainers/{devcontainer}": {
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}/containers/devcontainers/{devcontainer}": {
+			"delete": {
 				"tags": ["Agents"],
 				"summary": "Delete devcontainer for workspace agent",
 				"operationId": "delete-devcontainer-for-workspace-agent",
@@ -8751,16 +9497,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}/containers/devcontainers/{devcontainer}/recreate": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}/containers/devcontainers/{devcontainer}/recreate": {
+			"post": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Recreate devcontainer for workspace agent",
@@ -8789,16 +9535,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}/containers/watch": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}/containers/watch": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Watch workspace agent for container updates.",
@@ -8820,16 +9566,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceAgentListContainersResponse"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}/coordinate": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}/coordinate": {
+			"get": {
 				"tags": ["Agents"],
 				"summary": "Coordinate workspace agent",
 				"operationId": "coordinate-workspace-agent",
@@ -8847,16 +9593,16 @@
 					"101": {
 						"description": "Switching Protocols"
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}/listening-ports": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}/listening-ports": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Get listening ports for workspace agent",
@@ -8878,16 +9624,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceAgentListeningPortsResponse"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}/logs": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}/logs": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Get logs by workspace agent",
@@ -8943,16 +9689,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}/pty": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}/pty": {
+			"get": {
 				"tags": ["Agents"],
 				"summary": "Open PTY to workspace agent",
 				"operationId": "open-pty-to-workspace-agent",
@@ -8970,16 +9716,16 @@
 					"101": {
 						"description": "Switching Protocols"
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}/startup-logs": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}/startup-logs": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Removed: Get logs by workspace agent",
@@ -9028,16 +9774,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/workspaceagents/{workspaceagent}/watch-metadata": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceagents/{workspaceagent}/watch-metadata": {
+			"get": {
 				"tags": ["Agents"],
 				"summary": "Watch for workspace agent metadata updates",
 				"operationId": "watch-for-workspace-agent-metadata-updates",
@@ -9057,6 +9803,11 @@
 						"description": "Success"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -9064,11 +9815,6 @@
 		},
 		"/workspaceagents/{workspaceagent}/watch-metadata-ws": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Agents"],
 				"summary": "Watch for workspace agent metadata updates via WebSockets",
@@ -9091,6 +9837,11 @@
 						}
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -9098,11 +9849,6 @@
 		},
 		"/workspacebuilds/{workspacebuild}": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Builds"],
 				"summary": "Get workspace build",
@@ -9123,16 +9869,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceBuild"
 						}
 					}
-				}
-			}
-		},
-		"/workspacebuilds/{workspacebuild}/cancel": {
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspacebuilds/{workspacebuild}/cancel": {
+			"patch": {
 				"produces": ["application/json"],
 				"tags": ["Builds"],
 				"summary": "Cancel workspace build",
@@ -9160,16 +9906,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/workspacebuilds/{workspacebuild}/logs": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspacebuilds/{workspacebuild}/logs": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Builds"],
 				"summary": "Get workspace build logs",
@@ -9218,16 +9964,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/workspacebuilds/{workspacebuild}/parameters": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspacebuilds/{workspacebuild}/parameters": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Builds"],
 				"summary": "Get build parameters for workspace build",
@@ -9251,16 +9997,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/workspacebuilds/{workspacebuild}/resources": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspacebuilds/{workspacebuild}/resources": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Builds"],
 				"summary": "Removed: Get workspace resources for workspace build",
@@ -9285,16 +10031,16 @@
 							}
 						}
 					}
-				}
-			}
-		},
-		"/workspacebuilds/{workspacebuild}/state": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspacebuilds/{workspacebuild}/state": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Builds"],
 				"summary": "Get provisioner state for workspace build",
@@ -9315,14 +10061,14 @@
 							"$ref": "#/definitions/codersdk.WorkspaceBuild"
 						}
 					}
-				}
-			},
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"put": {
 				"consumes": ["application/json"],
 				"tags": ["Builds"],
 				"summary": "Update workspace build state",
@@ -9350,16 +10096,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/workspacebuilds/{workspacebuild}/timings": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspacebuilds/{workspacebuild}/timings": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Builds"],
 				"summary": "Get workspace build timings by ID",
@@ -9381,16 +10127,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceBuildTimings"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceproxies": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceproxies": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get workspace proxies",
@@ -9405,14 +10151,14 @@
 							}
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -9436,16 +10182,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceProxy"
 						}
 					}
-				}
-			}
-		},
-		"/workspaceproxies/me/app-stats": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaceproxies/me/app-stats": {
+			"post": {
 				"consumes": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Report workspace app stats",
@@ -9466,6 +10212,11 @@
 						"description": "No Content"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -9473,11 +10224,6 @@
 		},
 		"/workspaceproxies/me/coordinate": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"tags": ["Enterprise"],
 				"summary": "Workspace Proxy Coordinate",
 				"operationId": "workspace-proxy-coordinate",
@@ -9486,6 +10232,11 @@
 						"description": "Switching Protocols"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -9493,11 +10244,6 @@
 		},
 		"/workspaceproxies/me/crypto-keys": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get workspace proxy crypto keys",
@@ -9519,6 +10265,11 @@
 						}
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -9526,11 +10277,6 @@
 		},
 		"/workspaceproxies/me/deregister": {
 			"post": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"consumes": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Deregister workspace proxy",
@@ -9551,6 +10297,11 @@
 						"description": "No Content"
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -9558,11 +10309,6 @@
 		},
 		"/workspaceproxies/me/issue-signed-app-token": {
 			"post": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -9587,6 +10333,11 @@
 						}
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -9594,11 +10345,6 @@
 		},
 		"/workspaceproxies/me/register": {
 			"post": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -9623,6 +10369,11 @@
 						}
 					}
 				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				],
 				"x-apidocgen": {
 					"skip": true
 				}
@@ -9630,11 +10381,6 @@
 		},
 		"/workspaceproxies/{workspaceproxy}": {
 			"get": {
-				"security": [
-					{
-						"CoderSessionToken": []
-					}
-				],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get workspace proxy",
@@ -9656,14 +10402,14 @@
 							"$ref": "#/definitions/codersdk.WorkspaceProxy"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Delete workspace proxy",
@@ -9685,14 +10431,14 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
@@ -9724,16 +10470,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceProxy"
 						}
 					}
-				}
-			}
-		},
-		"/workspaces": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "List workspaces",
@@ -9765,16 +10511,16 @@
 							"$ref": "#/definitions/codersdk.WorkspacesResponse"
 						}
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "Get workspace metadata by ID",
@@ -9802,14 +10548,14 @@
 							"$ref": "#/definitions/codersdk.Workspace"
 						}
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "Update workspace metadata by ID",
@@ -9837,16 +10583,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/acl": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/acl": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "Get workspace ACLs",
@@ -9868,14 +10614,14 @@
 							"$ref": "#/definitions/codersdk.WorkspaceACL"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"tags": ["Workspaces"],
 				"summary": "Completely clears the workspace's user and group ACLs.",
 				"operationId": "completely-clears-the-workspaces-user-and-group-acls",
@@ -9893,14 +10639,14 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			},
-			"patch": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"patch": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Workspaces"],
@@ -9929,16 +10675,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/autostart": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/autostart": {
+			"put": {
 				"consumes": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "Update workspace autostart schedule by ID",
@@ -9966,16 +10712,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/autoupdates": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/autoupdates": {
+			"put": {
 				"consumes": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "Update workspace automatic updates by ID",
@@ -10003,16 +10749,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/builds": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/builds": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Builds"],
 				"summary": "Get workspace builds by workspace ID",
@@ -10063,14 +10809,14 @@
 							}
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Builds"],
@@ -10102,16 +10848,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceBuild"
 						}
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/dormant": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/dormant": {
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Workspaces"],
@@ -10143,16 +10889,16 @@
 							"$ref": "#/definitions/codersdk.Workspace"
 						}
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/extend": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/extend": {
+			"put": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["Workspaces"],
@@ -10184,16 +10930,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/external-agent/{agent}/credentials": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/external-agent/{agent}/credentials": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Enterprise"],
 				"summary": "Get workspace external agent credentials",
@@ -10222,16 +10968,16 @@
 							"$ref": "#/definitions/codersdk.ExternalAgentCredentials"
 						}
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/favorite": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/favorite": {
+			"put": {
 				"tags": ["Workspaces"],
 				"summary": "Favorite workspace by ID.",
 				"operationId": "favorite-workspace-by-id",
@@ -10249,14 +10995,14 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"tags": ["Workspaces"],
 				"summary": "Unfavorite workspace by ID.",
 				"operationId": "unfavorite-workspace-by-id",
@@ -10274,16 +11020,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/port-share": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/port-share": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["PortSharing"],
 				"summary": "Get workspace agent port shares",
@@ -10305,14 +11051,14 @@
 							"$ref": "#/definitions/codersdk.WorkspaceAgentPortShares"
 						}
 					}
-				}
-			},
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"post": {
 				"consumes": ["application/json"],
 				"produces": ["application/json"],
 				"tags": ["PortSharing"],
@@ -10344,14 +11090,14 @@
 							"$ref": "#/definitions/codersdk.WorkspaceAgentPortShare"
 						}
 					}
-				}
-			},
-			"delete": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			},
+			"delete": {
 				"consumes": ["application/json"],
 				"tags": ["PortSharing"],
 				"summary": "Delete workspace agent port share",
@@ -10379,16 +11125,16 @@
 					"200": {
 						"description": "OK"
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/resolve-autostart": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/resolve-autostart": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "Resolve workspace autostart by id.",
@@ -10410,16 +11156,16 @@
 							"$ref": "#/definitions/codersdk.ResolveAutostartResponse"
 						}
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/timings": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/timings": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "Get workspace timings by ID",
@@ -10441,16 +11187,16 @@
 							"$ref": "#/definitions/codersdk.WorkspaceBuildTimings"
 						}
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/ttl": {
-			"put": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/ttl": {
+			"put": {
 				"consumes": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "Update workspace TTL by ID",
@@ -10478,16 +11224,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/usage": {
-			"post": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/usage": {
+			"post": {
 				"consumes": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "Post Workspace Usage by ID",
@@ -10514,16 +11260,16 @@
 					"204": {
 						"description": "No Content"
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/watch": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/watch": {
+			"get": {
 				"produces": ["text/event-stream"],
 				"tags": ["Workspaces"],
 				"summary": "Watch workspace by ID",
@@ -10546,16 +11292,16 @@
 							"$ref": "#/definitions/codersdk.Response"
 						}
 					}
-				}
-			}
-		},
-		"/workspaces/{workspace}/watch-ws": {
-			"get": {
+				},
 				"security": [
 					{
 						"CoderSessionToken": []
 					}
-				],
+				]
+			}
+		},
+		"/workspaces/{workspace}/watch-ws": {
+			"get": {
 				"produces": ["application/json"],
 				"tags": ["Workspaces"],
 				"summary": "Watch workspace by ID via WebSockets",
@@ -10577,7 +11323,12 @@
 							"$ref": "#/definitions/codersdk.ServerSentEvent"
 						}
 					}
-				}
+				},
+				"security": [
+					{
+						"CoderSessionToken": []
+					}
+				]
 			}
 		}
 	},
@@ -10730,11 +11481,16 @@
 		"agentsdk.ReinitializationEvent": {
 			"type": "object",
 			"properties": {
+				"owner_id": {
+					"type": "string",
+					"format": "uuid"
+				},
 				"reason": {
 					"$ref": "#/definitions/agentsdk.ReinitializationReason"
 				},
-				"workspaceID": {
-					"type": "string"
+				"workspace_id": {
+					"type": "string",
+					"format": "uuid"
 				}
 			}
 		},
@@ -10834,6 +11590,29 @@
 				}
 			}
 		},
+		"codersdk.AIBridgeAgenticAction": {
+			"type": "object",
+			"properties": {
+				"model": {
+					"type": "string"
+				},
+				"thinking": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/codersdk.AIBridgeModelThought"
+					}
+				},
+				"token_usage": {
+					"$ref": "#/definitions/codersdk.AIBridgeSessionThreadsTokenUsage"
+				},
+				"tool_calls": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/codersdk.AIBridgeToolCall"
+					}
+				}
+			}
+		},
 		"codersdk.AIBridgeAnthropicConfig": {
 			"type": "object",
 			"properties": {
@@ -10897,6 +11676,7 @@
 					"type": "boolean"
 				},
 				"inject_coder_mcp_tools": {
+					"description": "Deprecated: Injected MCP in AI Bridge is deprecated and will be removed in a future release.",
 					"type": "boolean"
 				},
 				"max_concurrency": {
@@ -10925,6 +11705,9 @@
 				"api_key_id": {
 					"type": "string"
 				},
+				"client": {
+					"type": "string"
+				},
 				"ended_at": {
 					"type": "string",
 					"format": "date-time"
@@ -10944,6 +11727,9 @@
 					"type": "string"
 				},
 				"provider": {
+					"type": "string"
+				},
+				"provider_name": {
 					"type": "string"
 				},
 				"started_at": {
@@ -10984,6 +11770,28 @@
 				}
 			}
 		},
+		"codersdk.AIBridgeListSessionsResponse": {
+			"type": "object",
+			"properties": {
+				"count": {
+					"type": "integer"
+				},
+				"sessions": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/codersdk.AIBridgeSession"
+					}
+				}
+			}
+		},
+		"codersdk.AIBridgeModelThought": {
+			"type": "object",
+			"properties": {
+				"text": {
+					"type": "string"
+				}
+			}
+		},
 		"codersdk.AIBridgeOpenAIConfig": {
 			"type": "object",
 			"properties": {
@@ -10998,6 +11806,12 @@
 		"codersdk.AIBridgeProxyConfig": {
 			"type": "object",
 			"properties": {
+				"allowed_private_cidrs": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
 				"cert_file": {
 					"type": "string"
 				},
@@ -11016,6 +11830,12 @@
 				"listen_addr": {
 					"type": "string"
 				},
+				"tls_cert_file": {
+					"type": "string"
+				},
+				"tls_key_file": {
+					"type": "string"
+				},
 				"upstream_proxy": {
 					"type": "string"
 				},
@@ -11024,9 +11844,196 @@
 				}
 			}
 		},
+		"codersdk.AIBridgeSession": {
+			"type": "object",
+			"properties": {
+				"client": {
+					"type": "string"
+				},
+				"ended_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"id": {
+					"type": "string"
+				},
+				"initiator": {
+					"$ref": "#/definitions/codersdk.MinimalUser"
+				},
+				"last_prompt": {
+					"type": "string"
+				},
+				"metadata": {
+					"type": "object",
+					"additionalProperties": {}
+				},
+				"models": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"providers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"started_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"threads": {
+					"type": "integer"
+				},
+				"token_usage_summary": {
+					"$ref": "#/definitions/codersdk.AIBridgeSessionTokenUsageSummary"
+				}
+			}
+		},
+		"codersdk.AIBridgeSessionThreadsResponse": {
+			"type": "object",
+			"properties": {
+				"client": {
+					"type": "string"
+				},
+				"ended_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"id": {
+					"type": "string"
+				},
+				"initiator": {
+					"$ref": "#/definitions/codersdk.MinimalUser"
+				},
+				"metadata": {
+					"type": "object",
+					"additionalProperties": {}
+				},
+				"models": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"page_ended_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"page_started_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"providers": {
+					"type": "array",
+					"items": {
+						"type": "string"
+					}
+				},
+				"started_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"threads": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/codersdk.AIBridgeThread"
+					}
+				},
+				"token_usage_summary": {
+					"$ref": "#/definitions/codersdk.AIBridgeSessionThreadsTokenUsage"
+				}
+			}
+		},
+		"codersdk.AIBridgeSessionThreadsTokenUsage": {
+			"type": "object",
+			"properties": {
+				"cache_read_input_tokens": {
+					"type": "integer"
+				},
+				"cache_write_input_tokens": {
+					"type": "integer"
+				},
+				"input_tokens": {
+					"type": "integer"
+				},
+				"metadata": {
+					"type": "object",
+					"additionalProperties": {}
+				},
+				"output_tokens": {
+					"type": "integer"
+				}
+			}
+		},
+		"codersdk.AIBridgeSessionTokenUsageSummary": {
+			"type": "object",
+			"properties": {
+				"cache_read_input_tokens": {
+					"type": "integer"
+				},
+				"cache_write_input_tokens": {
+					"type": "integer"
+				},
+				"input_tokens": {
+					"type": "integer"
+				},
+				"output_tokens": {
+					"type": "integer"
+				}
+			}
+		},
+		"codersdk.AIBridgeThread": {
+			"type": "object",
+			"properties": {
+				"agentic_actions": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/codersdk.AIBridgeAgenticAction"
+					}
+				},
+				"credential_hint": {
+					"type": "string"
+				},
+				"credential_kind": {
+					"type": "string"
+				},
+				"ended_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"id": {
+					"type": "string",
+					"format": "uuid"
+				},
+				"model": {
+					"type": "string"
+				},
+				"prompt": {
+					"type": "string"
+				},
+				"provider": {
+					"type": "string"
+				},
+				"started_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"token_usage": {
+					"$ref": "#/definitions/codersdk.AIBridgeSessionThreadsTokenUsage"
+				}
+			}
+		},
 		"codersdk.AIBridgeTokenUsage": {
 			"type": "object",
 			"properties": {
+				"cache_read_input_tokens": {
+					"type": "integer"
+				},
+				"cache_write_input_tokens": {
+					"type": "integer"
+				},
 				"created_at": {
 					"type": "string",
 					"format": "date-time"
@@ -11050,6 +12057,42 @@
 					"type": "integer"
 				},
 				"provider_response_id": {
+					"type": "string"
+				}
+			}
+		},
+		"codersdk.AIBridgeToolCall": {
+			"type": "object",
+			"properties": {
+				"created_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"id": {
+					"type": "string",
+					"format": "uuid"
+				},
+				"injected": {
+					"type": "boolean"
+				},
+				"input": {
+					"type": "string"
+				},
+				"interception_id": {
+					"type": "string",
+					"format": "uuid"
+				},
+				"metadata": {
+					"type": "object",
+					"additionalProperties": {}
+				},
+				"provider_response_id": {
+					"type": "string"
+				},
+				"server_url": {
+					"type": "string"
+				},
+				"tool": {
 					"type": "string"
 				}
 			}
@@ -11128,6 +12171,9 @@
 				},
 				"bridge": {
 					"$ref": "#/definitions/codersdk.AIBridgeConfig"
+				},
+				"chat": {
+					"$ref": "#/definitions/codersdk.ChatConfig"
 				}
 			}
 		},
@@ -11248,6 +12294,11 @@
 				"boundary_usage:delete",
 				"boundary_usage:read",
 				"boundary_usage:update",
+				"chat:*",
+				"chat:create",
+				"chat:delete",
+				"chat:read",
+				"chat:update",
 				"coder:all",
 				"coder:apikeys.manage_self",
 				"coder:application_connect",
@@ -11452,6 +12503,11 @@
 				"APIKeyScopeBoundaryUsageDelete",
 				"APIKeyScopeBoundaryUsageRead",
 				"APIKeyScopeBoundaryUsageUpdate",
+				"APIKeyScopeChatAll",
+				"APIKeyScopeChatCreate",
+				"APIKeyScopeChatDelete",
+				"APIKeyScopeChatRead",
+				"APIKeyScopeChatUpdate",
 				"APIKeyScopeCoderAll",
 				"APIKeyScopeCoderApikeysManageSelf",
 				"APIKeyScopeCoderApplicationConnect",
@@ -11927,6 +12983,9 @@
 				},
 				"count": {
 					"type": "integer"
+				},
+				"count_cap": {
+					"type": "integer"
 				}
 			}
 		},
@@ -12099,7 +13158,10 @@
 				"cli",
 				"ssh_connection",
 				"vscode_connection",
-				"jetbrains_connection"
+				"jetbrains_connection",
+				"task_auto_pause",
+				"task_manual_pause",
+				"task_resume"
 			],
 			"x-enum-varnames": [
 				"BuildReasonInitiator",
@@ -12110,7 +13172,10 @@
 				"BuildReasonCLI",
 				"BuildReasonSSHConnection",
 				"BuildReasonVSCodeConnection",
-				"BuildReasonJetbrainsConnection"
+				"BuildReasonJetbrainsConnection",
+				"BuildReasonTaskAutoPause",
+				"BuildReasonTaskManualPause",
+				"BuildReasonTaskResume"
 			]
 		},
 		"codersdk.CORSBehavior": {
@@ -12131,6 +13196,22 @@
 				},
 				"password": {
 					"type": "string"
+				}
+			}
+		},
+		"codersdk.ChatConfig": {
+			"type": "object",
+			"properties": {
+				"acquire_batch_size": {
+					"type": "integer"
+				}
+			}
+		},
+		"codersdk.ChatRetentionDaysResponse": {
+			"type": "object",
+			"properties": {
+				"retention_days": {
+					"type": "integer"
 				}
 			}
 		},
@@ -12212,6 +13293,9 @@
 					}
 				},
 				"count": {
+					"type": "integer"
+				},
+				"count_cap": {
 					"type": "integer"
 				}
 			}
@@ -12297,6 +13381,17 @@
 				}
 			}
 		},
+		"codersdk.CreateFirstUserOnboardingInfo": {
+			"type": "object",
+			"properties": {
+				"newsletter_marketing": {
+					"type": "boolean"
+				},
+				"newsletter_releases": {
+					"type": "boolean"
+				}
+			}
+		},
 		"codersdk.CreateFirstUserRequest": {
 			"type": "object",
 			"required": ["email", "password", "username"],
@@ -12306,6 +13401,9 @@
 				},
 				"name": {
 					"type": "string"
+				},
+				"onboarding_info": {
+					"$ref": "#/definitions/codersdk.CreateFirstUserOnboardingInfo"
 				},
 				"password": {
 					"type": "string"
@@ -12690,7 +13788,7 @@
 		},
 		"codersdk.CreateUserRequestWithOrgs": {
 			"type": "object",
-			"required": ["email", "username"],
+			"required": ["username"],
 			"properties": {
 				"email": {
 					"type": "string",
@@ -12718,6 +13816,10 @@
 				"password": {
 					"type": "string"
 				},
+				"service_account": {
+					"description": "Service accounts are admin-managed accounts that cannot login.",
+					"type": "boolean"
+				},
 				"user_status": {
 					"description": "UserStatus defaults to UserStatusDormant.",
 					"allOf": [
@@ -12727,6 +13829,26 @@
 					]
 				},
 				"username": {
+					"type": "string"
+				}
+			}
+		},
+		"codersdk.CreateUserSecretRequest": {
+			"type": "object",
+			"properties": {
+				"description": {
+					"type": "string"
+				},
+				"env_name": {
+					"type": "string"
+				},
+				"file_path": {
+					"type": "string"
+				},
+				"name": {
+					"type": "string"
+				},
+				"value": {
 					"type": "string"
 				}
 			}
@@ -13233,6 +14355,9 @@
 				"external_auth": {
 					"$ref": "#/definitions/serpent.Struct-array_codersdk_ExternalAuthConfig"
 				},
+				"external_auth_github_default_provider_enable": {
+					"type": "boolean"
+				},
 				"external_token_encryption_keys": {
 					"type": "array",
 					"items": {
@@ -13516,17 +14641,19 @@
 				"workspace-usage",
 				"web-push",
 				"oauth2",
+				"agents",
 				"mcp-server-http",
-				"workspace-sharing"
+				"workspace-build-updates"
 			],
 			"x-enum-comments": {
+				"ExperimentAgents": "Enables agent-powered chat functionality.",
 				"ExperimentAutoFillParameters": "This should not be taken out of experiments until we have redesigned the feature.",
 				"ExperimentExample": "This isn't used for anything.",
 				"ExperimentMCPServerHTTP": "Enables the MCP HTTP server functionality.",
 				"ExperimentNotifications": "Sends notifications via SMTP and webhooks following certain events.",
 				"ExperimentOAuth2": "Enables OAuth2 provider functionality.",
 				"ExperimentWebPush": "Enables web push notifications through the browser.",
-				"ExperimentWorkspaceSharing": "Enables updating workspace ACLs for sharing with users and groups.",
+				"ExperimentWorkspaceBuildUpdates": "Enables publishing workspace build updates to the all builds pubsub channel.",
 				"ExperimentWorkspaceUsage": "Enables the new workspace usage tracking."
 			},
 			"x-enum-descriptions": [
@@ -13536,8 +14663,9 @@
 				"Enables the new workspace usage tracking.",
 				"Enables web push notifications through the browser.",
 				"Enables OAuth2 provider functionality.",
+				"Enables agent-powered chat functionality.",
 				"Enables the MCP HTTP server functionality.",
-				"Enables updating workspace ACLs for sharing with users and groups."
+				"Enables publishing workspace build updates to the all builds pubsub channel."
 			],
 			"x-enum-varnames": [
 				"ExperimentExample",
@@ -13546,8 +14674,9 @@
 				"ExperimentWorkspaceUsage",
 				"ExperimentWebPush",
 				"ExperimentOAuth2",
+				"ExperimentAgents",
 				"ExperimentMCPServerHTTP",
-				"ExperimentWorkspaceSharing"
+				"ExperimentWorkspaceBuildUpdates"
 			]
 		},
 		"codersdk.ExternalAPIKeyScopes": {
@@ -13629,6 +14758,10 @@
 		"codersdk.ExternalAuthConfig": {
 			"type": "object",
 			"properties": {
+				"api_base_url": {
+					"description": "APIBaseURL is the base URL for provider REST API calls\n(e.g., \"https://api.github.com\" for GitHub). Derived from\ndefaults when not explicitly configured.",
+					"type": "string"
+				},
 				"app_install_url": {
 					"type": "string"
 				},
@@ -13667,12 +14800,15 @@
 					"type": "string"
 				},
 				"mcp_tool_allow_regex": {
+					"description": "Deprecated: Injected MCP in AI Bridge is deprecated and will be removed in a future release.",
 					"type": "string"
 				},
 				"mcp_tool_deny_regex": {
+					"description": "Deprecated: Injected MCP in AI Bridge is deprecated and will be removed in a future release.",
 					"type": "string"
 				},
 				"mcp_url": {
+					"description": "Deprecated: Injected MCP in AI Bridge is deprecated and will be removed in a future release.",
 					"type": "string"
 				},
 				"no_refresh": {
@@ -13785,10 +14921,6 @@
 					"$ref": "#/definitions/codersdk.Entitlement"
 				},
 				"limit": {
-					"type": "integer"
-				},
-				"soft_limit": {
-					"description": "SoftLimit is the soft limit of the feature, and is only used for showing\nincluded limits in the dashboard. No license validation or warnings are\ngenerated from this value.",
 					"type": "integer"
 				},
 				"usage_period": {
@@ -13942,6 +15074,20 @@
 				}
 			}
 		},
+		"codersdk.GroupMembersResponse": {
+			"type": "object",
+			"properties": {
+				"count": {
+					"type": "integer"
+				},
+				"users": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/codersdk.ReducedUser"
+					}
+				}
+			}
+		},
 		"codersdk.GroupSource": {
 			"type": "string",
 			"enum": ["user", "oidc"],
@@ -13988,6 +15134,9 @@
 		"codersdk.HTTPCookieConfig": {
 			"type": "object",
 			"properties": {
+				"host_prefix": {
+					"type": "boolean"
+				},
 				"same_site": {
 					"type": "string"
 				},
@@ -15067,6 +16216,16 @@
 				}
 			}
 		},
+		"codersdk.OIDCClaimsResponse": {
+			"type": "object",
+			"properties": {
+				"claims": {
+					"description": "Claims are the merged claims from the OIDC provider. These\nare the union of the ID token claims and the userinfo claims,\nwhere userinfo claims take precedence on conflict.",
+					"type": "object",
+					"additionalProperties": true
+				}
+			}
+		},
 		"codersdk.OIDCConfig": {
 			"type": "object",
 			"properties": {
@@ -15140,6 +16299,14 @@
 				},
 				"organization_mapping": {
 					"type": "object"
+				},
+				"redirect_url": {
+					"description": "RedirectURL is optional, defaulting to 'ACCESS_URL'. Only useful in niche\nsituations where the OIDC callback domain is different from the ACCESS_URL\ndomain.",
+					"allOf": [
+						{
+							"$ref": "#/definitions/serpent.URL"
+						}
+					]
 				},
 				"scopes": {
 					"type": "array",
@@ -15266,6 +16433,20 @@
 						"$ref": "#/definitions/codersdk.SlimRole"
 					}
 				},
+				"has_ai_seat": {
+					"description": "HasAISeat intentionally omits omitempty so the API always includes the\nfield, even when false.",
+					"type": "boolean"
+				},
+				"is_service_account": {
+					"type": "boolean"
+				},
+				"last_seen_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"login_type": {
+					"$ref": "#/definitions/codersdk.LoginType"
+				},
 				"name": {
 					"type": "string"
 				},
@@ -15279,13 +16460,29 @@
 						"$ref": "#/definitions/codersdk.SlimRole"
 					}
 				},
+				"status": {
+					"enum": ["active", "suspended"],
+					"allOf": [
+						{
+							"$ref": "#/definitions/codersdk.UserStatus"
+						}
+					]
+				},
 				"updated_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"user_created_at": {
 					"type": "string",
 					"format": "date-time"
 				},
 				"user_id": {
 					"type": "string",
 					"format": "uuid"
+				},
+				"user_updated_at": {
+					"type": "string",
+					"format": "date-time"
 				},
 				"username": {
 					"type": "string"
@@ -15312,6 +16509,191 @@
 				"organization_assign_default": {
 					"description": "AssignDefault will ensure the default org is always included\nfor every user, regardless of their claims. This preserves legacy behavior.",
 					"type": "boolean"
+				}
+			}
+		},
+		"codersdk.PRInsightsModelBreakdown": {
+			"type": "object",
+			"properties": {
+				"cost_per_merged_pr_micros": {
+					"type": "integer"
+				},
+				"display_name": {
+					"type": "string"
+				},
+				"merge_rate": {
+					"type": "number"
+				},
+				"merged_prs": {
+					"type": "integer"
+				},
+				"model_config_id": {
+					"type": "string",
+					"format": "uuid"
+				},
+				"provider": {
+					"type": "string"
+				},
+				"total_additions": {
+					"type": "integer"
+				},
+				"total_cost_micros": {
+					"type": "integer"
+				},
+				"total_deletions": {
+					"type": "integer"
+				},
+				"total_prs": {
+					"type": "integer"
+				}
+			}
+		},
+		"codersdk.PRInsightsPullRequest": {
+			"type": "object",
+			"properties": {
+				"additions": {
+					"type": "integer"
+				},
+				"approved": {
+					"type": "boolean"
+				},
+				"author_avatar_url": {
+					"type": "string"
+				},
+				"author_login": {
+					"type": "string"
+				},
+				"base_branch": {
+					"type": "string"
+				},
+				"changed_files": {
+					"type": "integer"
+				},
+				"changes_requested": {
+					"type": "boolean"
+				},
+				"chat_id": {
+					"type": "string",
+					"format": "uuid"
+				},
+				"commits": {
+					"type": "integer"
+				},
+				"cost_micros": {
+					"type": "integer"
+				},
+				"created_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"deletions": {
+					"type": "integer"
+				},
+				"draft": {
+					"type": "boolean"
+				},
+				"model_display_name": {
+					"type": "string"
+				},
+				"pr_number": {
+					"type": "integer"
+				},
+				"pr_title": {
+					"type": "string"
+				},
+				"pr_url": {
+					"type": "string"
+				},
+				"reviewer_count": {
+					"type": "integer"
+				},
+				"state": {
+					"type": "string"
+				}
+			}
+		},
+		"codersdk.PRInsightsResponse": {
+			"type": "object",
+			"properties": {
+				"by_model": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/codersdk.PRInsightsModelBreakdown"
+					}
+				},
+				"recent_prs": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/codersdk.PRInsightsPullRequest"
+					}
+				},
+				"summary": {
+					"$ref": "#/definitions/codersdk.PRInsightsSummary"
+				},
+				"time_series": {
+					"type": "array",
+					"items": {
+						"$ref": "#/definitions/codersdk.PRInsightsTimeSeriesEntry"
+					}
+				}
+			}
+		},
+		"codersdk.PRInsightsSummary": {
+			"type": "object",
+			"properties": {
+				"approval_rate": {
+					"type": "number"
+				},
+				"cost_per_merged_pr_micros": {
+					"type": "integer"
+				},
+				"merge_rate": {
+					"type": "number"
+				},
+				"prev_cost_per_merged_pr_micros": {
+					"type": "integer"
+				},
+				"prev_merge_rate": {
+					"type": "number"
+				},
+				"prev_total_prs_created": {
+					"type": "integer"
+				},
+				"prev_total_prs_merged": {
+					"type": "integer"
+				},
+				"total_additions": {
+					"type": "integer"
+				},
+				"total_cost_micros": {
+					"type": "integer"
+				},
+				"total_deletions": {
+					"type": "integer"
+				},
+				"total_prs_created": {
+					"type": "integer"
+				},
+				"total_prs_merged": {
+					"type": "integer"
+				}
+			}
+		},
+		"codersdk.PRInsightsTimeSeriesEntry": {
+			"type": "object",
+			"properties": {
+				"date": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"prs_closed": {
+					"type": "integer"
+				},
+				"prs_created": {
+					"type": "integer"
+				},
+				"prs_merged": {
+					"type": "integer"
 				}
 			}
 		},
@@ -16365,6 +17747,7 @@
 				"assign_role",
 				"audit_log",
 				"boundary_usage",
+				"chat",
 				"connection_log",
 				"crypto_key",
 				"debug_info",
@@ -16410,6 +17793,7 @@
 				"ResourceAssignRole",
 				"ResourceAuditLog",
 				"ResourceBoundaryUsage",
+				"ResourceChat",
 				"ResourceConnectionLog",
 				"ResourceCryptoKey",
 				"ResourceDebugInfo",
@@ -16478,6 +17862,9 @@
 				"id": {
 					"type": "string",
 					"format": "uuid"
+				},
+				"is_service_account": {
+					"type": "boolean"
 				},
 				"last_seen_at": {
 					"type": "string",
@@ -16642,7 +18029,8 @@
 				"idp_sync_settings_role",
 				"workspace_agent",
 				"workspace_app",
-				"task"
+				"task",
+				"ai_seat"
 			],
 			"x-enum-varnames": [
 				"ResourceTypeTemplate",
@@ -16670,7 +18058,8 @@
 				"ResourceTypeIdpSyncSettingsRole",
 				"ResourceTypeWorkspaceAgent",
 				"ResourceTypeWorkspaceApp",
-				"ResourceTypeTask"
+				"ResourceTypeTask",
+				"ResourceTypeAISeat"
 			]
 		},
 		"codersdk.Response": {
@@ -16877,6 +18266,15 @@
 					"type": "integer"
 				}
 			}
+		},
+		"codersdk.ShareableWorkspaceOwners": {
+			"type": "string",
+			"enum": ["none", "everyone", "service_accounts"],
+			"x-enum-varnames": [
+				"ShareableWorkspaceOwnersNone",
+				"ShareableWorkspaceOwnersEveryone",
+				"ShareableWorkspaceOwnersServiceAccounts"
+			]
 		},
 		"codersdk.SharedWorkspaceActor": {
 			"type": "object",
@@ -17312,6 +18710,9 @@
 				"default_ttl_ms": {
 					"type": "integer"
 				},
+				"deleted": {
+					"type": "boolean"
+				},
 				"deprecated": {
 					"type": "boolean"
 				},
@@ -17732,9 +19133,16 @@
 					"type": "string",
 					"format": "email"
 				},
+				"has_ai_seat": {
+					"description": "HasAISeat intentionally omits omitempty so the API always includes the\nfield, even when false.",
+					"type": "boolean"
+				},
 				"id": {
 					"type": "string",
 					"format": "uuid"
+				},
+				"is_service_account": {
+					"type": "boolean"
 				},
 				"last_seen_at": {
 					"type": "string",
@@ -18002,6 +19410,7 @@
 			"type": "string",
 			"enum": [
 				"",
+				"geist-mono",
 				"ibm-plex-mono",
 				"fira-code",
 				"source-code-pro",
@@ -18009,6 +19418,7 @@
 			],
 			"x-enum-varnames": [
 				"TerminalFontUnknown",
+				"TerminalFontGeistMono",
 				"TerminalFontIBMPlexMono",
 				"TerminalFontFiraCode",
 				"TerminalFontSourceCodePro",
@@ -18108,6 +19518,14 @@
 							"$ref": "#/definitions/codersdk.BannerConfig"
 						}
 					]
+				}
+			}
+		},
+		"codersdk.UpdateChatRetentionDaysRequest": {
+			"type": "object",
+			"properties": {
+				"retention_days": {
+					"type": "integer"
 				}
 			}
 		},
@@ -18343,6 +19761,23 @@
 				}
 			}
 		},
+		"codersdk.UpdateUserSecretRequest": {
+			"type": "object",
+			"properties": {
+				"description": {
+					"type": "string"
+				},
+				"env_name": {
+					"type": "string"
+				},
+				"file_path": {
+					"type": "string"
+				},
+				"value": {
+					"type": "string"
+				}
+			}
+		},
 		"codersdk.UpdateWorkspaceACL": {
 			"type": "object",
 			"properties": {
@@ -18403,6 +19838,24 @@
 			"properties": {
 				"name": {
 					"type": "string"
+				}
+			}
+		},
+		"codersdk.UpdateWorkspaceSharingSettingsRequest": {
+			"type": "object",
+			"properties": {
+				"shareable_workspace_owners": {
+					"description": "ShareableWorkspaceOwners controls whose workspaces can be shared\nwithin the organization.",
+					"enum": ["none", "everyone", "service_accounts"],
+					"allOf": [
+						{
+							"$ref": "#/definitions/codersdk.ShareableWorkspaceOwners"
+						}
+					]
+				},
+				"sharing_disabled": {
+					"description": "SharingDisabled is deprecated and left for backward compatibility\npurposes.\nDeprecated: use `ShareableWorkspaceOwners` instead",
+					"type": "boolean"
 				}
 			}
 		},
@@ -18501,9 +19954,16 @@
 					"type": "string",
 					"format": "email"
 				},
+				"has_ai_seat": {
+					"description": "HasAISeat intentionally omits omitempty so the API always includes the\nfield, even when false.",
+					"type": "boolean"
+				},
 				"id": {
 					"type": "string",
 					"format": "uuid"
+				},
+				"is_service_account": {
+					"type": "boolean"
 				},
 				"last_seen_at": {
 					"type": "string",
@@ -18745,6 +20205,35 @@
 				"user_set": {
 					"description": "UserSet is true if the user has set their own quiet hours schedule. If\nfalse, the user is using the default schedule.",
 					"type": "boolean"
+				}
+			}
+		},
+		"codersdk.UserSecret": {
+			"type": "object",
+			"properties": {
+				"created_at": {
+					"type": "string",
+					"format": "date-time"
+				},
+				"description": {
+					"type": "string"
+				},
+				"env_name": {
+					"type": "string"
+				},
+				"file_path": {
+					"type": "string"
+				},
+				"id": {
+					"type": "string",
+					"format": "uuid"
+				},
+				"name": {
+					"type": "string"
+				},
+				"updated_at": {
+					"type": "string",
+					"format": "date-time"
 				}
 			}
 		},
@@ -20140,7 +21629,21 @@
 		"codersdk.WorkspaceSharingSettings": {
 			"type": "object",
 			"properties": {
+				"shareable_workspace_owners": {
+					"description": "ShareableWorkspaceOwners controls whose workspaces can be shared\nwithin the organization.",
+					"enum": ["none", "everyone", "service_accounts"],
+					"allOf": [
+						{
+							"$ref": "#/definitions/codersdk.ShareableWorkspaceOwners"
+						}
+					]
+				},
 				"sharing_disabled": {
+					"description": "SharingDisabled is deprecated and left for backward compatibility\npurposes.\nDeprecated: use `ShareableWorkspaceOwners` instead",
+					"type": "boolean"
+				},
+				"sharing_globally_disabled": {
+					"description": "SharingGloballyDisabled is true if sharing has been disabled for this\norganization because of a deployment-wide setting.",
 					"type": "boolean"
 				}
 			}
@@ -20927,7 +22430,7 @@
 					]
 				},
 				"default": {
-					"description": "Default is parsed into Value if set.",
+					"description": "Default is parsed into Value if set.\nMust be `\"\"` if `DefaultFn` != nil",
 					"type": "string"
 				},
 				"description": {

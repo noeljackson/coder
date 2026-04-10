@@ -24,13 +24,13 @@ import (
 	aibtracing "github.com/coder/aibridge/tracing"
 	"github.com/coder/coder/v2/coderd/coderdtest"
 	"github.com/coder/coder/v2/coderd/database"
-	"github.com/coder/coder/v2/coderd/database/dbauthz"
 	"github.com/coder/coder/v2/coderd/database/dbtestutil"
 	"github.com/coder/coder/v2/coderd/database/dbtime"
 	"github.com/coder/coder/v2/coderd/externalauth"
 	"github.com/coder/coder/v2/coderd/httpmw"
 	"github.com/coder/coder/v2/codersdk"
 	"github.com/coder/coder/v2/enterprise/aibridged"
+	"github.com/coder/coder/v2/enterprise/aibridgedserver"
 	"github.com/coder/coder/v2/enterprise/coderd/coderdenttest"
 	"github.com/coder/coder/v2/testutil"
 )
@@ -167,7 +167,7 @@ func TestIntegration(t *testing.T) {
 	require.NoError(t, err)
 
 	// Create external auth link for the user.
-	authLink, err := db.InsertExternalAuthLink(dbauthz.AsSystemRestricted(ctx), database.InsertExternalAuthLinkParams{
+	authLink, err := db.InsertExternalAuthLink(ctx, database.InsertExternalAuthLinkParams{
 		ProviderID:        "mock",
 		UserID:            user.ID,
 		CreatedAt:         dbtime.Now(),
@@ -183,7 +183,7 @@ func TestIntegration(t *testing.T) {
 	require.NoError(t, err)
 
 	logger := testutil.Logger(t)
-	providers := []aibridge.Provider{aibridge.NewOpenAIProvider(aibridge.OpenAIConfig{BaseURL: mockOpenAI.URL})}
+	providers := []aibridge.Provider{aibridge.NewOpenAIProvider(aibridge.OpenAIConfig{BaseURL: mockOpenAI.URL, Key: "test-centralized-key"})}
 	pool, err := aibridged.NewCachedBridgePool(aibridged.DefaultPoolOptions, providers, logger, nil, tracer)
 	require.NoError(t, err)
 
@@ -226,9 +226,11 @@ func TestIntegration(t *testing.T) {
     }
   ]
 }`))
+	userAgent := "codex_cli_rs/0.87.0"
 	require.NoError(t, err, "make request to test server")
 	req.Header.Add("Authorization", "Bearer "+apiKey.Key)
 	req.Header.Add("Accept", "application/json")
+	req.Header.Add("User-Agent", userAgent)
 
 	// When: aibridged handles the request.
 	rec := httptest.NewRecorder()
@@ -251,6 +253,13 @@ func TestIntegration(t *testing.T) {
 	require.True(t, intc0.EndedAt.Valid)
 	require.False(t, intc0.EndedAt.Time.Before(intc0.StartedAt), "EndedAt should not be before StartedAt")
 	require.Less(t, intc0.EndedAt.Time.Sub(intc0.StartedAt), 5*time.Second)
+	require.True(t, intc0.Client.Valid)
+	require.Equal(t, string(aibridge.ClientCodex), intc0.Client.String)
+	require.Equal(t, database.CredentialKindCentralized, intc0.CredentialKind)
+	require.Equal(t, "test...-key", intc0.CredentialHint)
+
+	intc0Metadata := gjson.GetBytes(intc0.Metadata.RawMessage, aibridgedserver.MetadataUserAgentKey)
+	require.Equal(t, userAgent, intc0Metadata.String(), "interception metadata user agent should match request user agent")
 
 	prompts, err := db.GetAIBridgeUserPromptsByInterceptionID(ctx, interceptions[0].ID)
 	require.NoError(t, err)
@@ -263,6 +272,7 @@ func TestIntegration(t *testing.T) {
 	require.EqualValues(t, tokens[0].InputTokens, 45)
 	require.EqualValues(t, tokens[0].OutputTokens, 15)
 	require.EqualValues(t, gjson.Get(string(tokens[0].Metadata.RawMessage), "prompt_cached").Int(), 15)
+	require.EqualValues(t, 15, tokens[0].CacheReadInputTokens)
 
 	tools, err := db.GetAIBridgeToolUsagesByInterceptionID(ctx, interceptions[0].ID)
 	require.NoError(t, err)

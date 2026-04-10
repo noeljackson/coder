@@ -1,23 +1,20 @@
-import type { AIBridgeInterception } from "api/typesGenerated";
-import { Avatar } from "components/Avatar/Avatar";
-import { Badge } from "components/Badge/Badge";
-import { TableCell, TableRow } from "components/Table/Table";
+import { ChevronRightIcon } from "lucide-react";
+import { type FC, Fragment, useState } from "react";
+import type { AIBridgeInterception } from "#/api/typesGenerated";
+import { Avatar } from "#/components/Avatar/Avatar";
+import { Badge } from "#/components/Badge/Badge";
+import { TableCell, TableRow } from "#/components/Table/Table";
 import {
 	Tooltip,
 	TooltipContent,
 	TooltipProvider,
 	TooltipTrigger,
-} from "components/Tooltip/Tooltip";
-import {
-	ArrowDownIcon,
-	ArrowUpIcon,
-	ChevronDownIcon,
-	ChevronRightIcon,
-} from "lucide-react";
-import { type FC, Fragment, useState } from "react";
-import { cn } from "utils/cn";
-import { formatDate, humanDuration } from "utils/time";
-import { AIBridgeModelIcon } from "../AIBridgeModelIcon";
+} from "#/components/Tooltip/Tooltip";
+import { cn } from "#/utils/cn";
+import { formatDate, humanDuration } from "#/utils/time";
+import { TokenBadges } from "../../TokenBadges";
+import { AIBridgeClientIcon } from "../icons/AIBridgeClientIcon";
+import { AIBridgeModelIcon } from "../icons/AIBridgeModelIcon";
 
 type RequestLogsRowProps = {
 	interception: AIBridgeInterception;
@@ -143,7 +140,12 @@ export const RequestLogsRow: FC<RequestLogsRowProps> = ({ interception }) => {
 							isOpen && "text-content-primary",
 						])}
 					>
-						{isOpen ? <ChevronDownIcon /> : <ChevronRightIcon />}
+						<ChevronRightIcon
+							className={cn(
+								"mr-4 transition-transform size-3.5",
+								isOpen && "rotate-90",
+							)}
+						/>
 						<span className="sr-only">({isOpen ? "Hide" : "Show more"})</span>
 						{formatDate(new Date(interception.started_at))}
 					</div>
@@ -165,57 +167,59 @@ export const RequestLogsRow: FC<RequestLogsRowProps> = ({ interception }) => {
 				</TableCell>
 				<TableCell className="w-32">
 					<div className="flex items-center">
+						<TokenBadges
+							inputTokens={inputTokens}
+							outputTokens={outputTokens}
+						/>
+					</div>
+				</TableCell>
+				<TableCell className="w-40 max-w-40">
+					<div className="min-w-0 overflow-hidden">
 						<TooltipProvider>
 							<Tooltip>
 								<TooltipTrigger asChild>
-									<Badge className="gap-0 rounded-e-none">
-										<ArrowDownIcon className="size-icon-lg flex-shrink-0" />
-										<span className="truncate min-w-0 w-full">
-											{inputTokens}
+									<Badge className="gap-1.5 max-w-full">
+										<div className="flex-shrink-0 flex items-center">
+											<AIBridgeClientIcon
+												client={interception.client}
+												className="size-icon-xs"
+											/>
+										</div>
+										<span className="truncate min-w-0">
+											{interception.client ?? "Unknown"}
 										</span>
 									</Badge>
 								</TooltipTrigger>
-								<TooltipContent>{inputTokens} Input Tokens</TooltipContent>
-							</Tooltip>
-						</TooltipProvider>
-						<TooltipProvider>
-							<Tooltip>
-								<TooltipTrigger asChild>
-									<Badge className="gap-0 bg-surface-tertiary rounded-s-none">
-										<ArrowUpIcon className="size-icon-lg flex-shrink-0" />
-										<span className="truncate min-w-0 w-full">
-											{outputTokens}
-										</span>
-									</Badge>
-								</TooltipTrigger>
-								<TooltipContent>{outputTokens} Output Tokens</TooltipContent>
+								<TooltipContent>{interception.client}</TooltipContent>
 							</Tooltip>
 						</TooltipProvider>
 					</div>
 				</TableCell>
 				<TableCell className="w-40 max-w-40">
-					<TooltipProvider>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<div className="w-full min-w-0 overflow-hidden">
-									<Badge className="gap-1.5 w-full">
+					<div className="min-w-0 overflow-hidden">
+						<TooltipProvider>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<Badge className="gap-1.5 max-w-full">
 										<div className="flex-shrink-0 flex items-center">
 											<AIBridgeModelIcon
 												model={interception.model}
 												className="size-icon-xs"
 											/>
 										</div>
-										<span className="truncate min-w-0 w-full">
+										<span className="truncate min-w-0">
 											{interception.model}
 										</span>
 									</Badge>
-								</div>
-							</TooltipTrigger>
-							<TooltipContent>{interception.model}</TooltipContent>
-						</Tooltip>
-					</TooltipProvider>
+								</TooltipTrigger>
+								<TooltipContent>{interception.model}</TooltipContent>
+							</Tooltip>
+						</TooltipProvider>
+					</div>
 				</TableCell>
-				<TableCell className="w-32 text-center">{toolCalls}</TableCell>
+				<TableCell className="w-32 text-center">
+					<Badge>{toolCalls}</Badge>
+				</TableCell>
 			</TableRow>
 			{isOpen && (
 				<TableRow>
@@ -271,6 +275,21 @@ export const RequestLogsRow: FC<RequestLogsRowProps> = ({ interception }) => {
 									</span>
 								</dd>
 
+								<dt>Client:</dt>
+								<dd data-chromatic="ignore">
+									<Badge className="gap-2">
+										<div className="flex-shrink-0 flex items-center">
+											<AIBridgeClientIcon
+												client={interception.client}
+												className="size-icon-xs"
+											/>
+										</div>
+										<span className="truncate min-w-0 w-full text-2xs">
+											{interception.client ?? "Unknown"}
+										</span>
+									</Badge>
+								</dd>
+
 								<dt>Model:</dt>
 								<dd data-chromatic="ignore">
 									<Badge className="gap-2">
@@ -288,42 +307,16 @@ export const RequestLogsRow: FC<RequestLogsRowProps> = ({ interception }) => {
 
 								<dt>Tool Calls:</dt>
 								<dd data-chromatic="ignore">
-									{interception.tool_usages.length}
+									<Badge>{interception.tool_usages.length}</Badge>
 								</dd>
 
 								<dt>Input/Output Tokens:</dt>
 								<dd data-chromatic="ignore">
 									<div className="flex items-center">
-										<TooltipProvider>
-											<Tooltip>
-												<TooltipTrigger asChild>
-													<Badge className="gap-0 rounded-e-none">
-														<ArrowDownIcon className="size-icon-lg flex-shrink-0" />
-														<span className="truncate min-w-0 w-full">
-															{inputTokens}
-														</span>
-													</Badge>
-												</TooltipTrigger>
-												<TooltipContent>
-													{inputTokens} Input Tokens
-												</TooltipContent>
-											</Tooltip>
-										</TooltipProvider>
-										<TooltipProvider>
-											<Tooltip>
-												<TooltipTrigger asChild>
-													<Badge className="gap-0 bg-surface-tertiary rounded-s-none">
-														<ArrowUpIcon className="size-icon-lg flex-shrink-0" />
-														<span className="truncate min-w-0 w-full">
-															{outputTokens}
-														</span>
-													</Badge>
-												</TooltipTrigger>
-												<TooltipContent>
-													{outputTokens} Output Tokens
-												</TooltipContent>
-											</Tooltip>
-										</TooltipProvider>
+										<TokenBadges
+											inputTokens={inputTokens}
+											outputTokens={outputTokens}
+										/>
 									</div>
 								</dd>
 							</dl>
@@ -360,7 +353,7 @@ export const RequestLogsRow: FC<RequestLogsRowProps> = ({ interception }) => {
 													])}
 												>
 													<dt>{toolUsage.tool}</dt>
-													<dd>
+													<dd className="overflow-x-auto">
 														<div className="flex flex-col gap-2">
 															<div>{toolUsage.input}</div>
 															{toolUsage.invocation_error && (
